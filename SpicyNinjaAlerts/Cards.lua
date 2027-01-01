@@ -253,6 +253,15 @@ function cards.showCallout(kind, info, ctx)
 		sub = sub .. "  \"" .. e.reason .. "\""
 	end
 	f.sub:SetText(sub)
+	do
+		-- (the stroke's right end is thin streaks, so the text has to sit in its thick left three quarters)
+		local hw = (f.head.GetUnboundedStringWidth and f.head:GetUnboundedStringWidth() or f.head:GetStringWidth() or 0) + 150
+		local sw = math.min(500, f.sub.GetUnboundedStringWidth and f.sub:GetUnboundedStringWidth() or f.sub:GetStringWidth() or 0)
+		local w = math.max(680, math.min(1200, math.max(hw, sw + 60) / 0.72))
+		f.brush:SetWidth(w)
+		f.brush:ClearAllPoints()
+		f.brush:SetPoint("CENTER", w * 0.12, -2)
+	end
 	f.denied = kind == "denied"
 	f.stamp:SetShown(f.denied)
 	if f.denied then f.stamp:SetVertexColor(danger[1], danger[2], danger[3], 1) f.stamp:SetRotation(-0.2) end

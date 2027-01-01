@@ -39,11 +39,11 @@ local STYLES = {
 		ink = { 0.05, 0.035, 0.035 }, danger = { 0.93, 0.18, 0.12 }, headColor = { 1, 0.93, 0.82 },
 	},
 	sauce = {
-		head = "AlfaSlabOne", title = "AlfaSlabOne", label = "BebasNeue", titleSize = 16, headScale = 0.66, labelSize = 13, caps = true, edge = 2, shadow = { 0.78, 0.16, 0.12 },
+		head = "AlfaSlabOne", title = "AlfaSlabOne", label = "BebasNeue", titleSize = 16, headScale = 0.66, headerSize = 26, labelSize = 13, caps = true, edge = 2, shadow = { 0.78, 0.16, 0.12 },
 		bg = { 0.075, 0.055, 0.045 }, panel = { 0.13, 0.095, 0.075 }, field = { 0.06, 0.045, 0.035 }, border = { 0.80, 0.70, 0.52 },
 		accent = { 0.86, 0.20, 0.14 }, gold = { 0.93, 0.70, 0.20 }, text = { 0.95, 0.90, 0.79 }, muted = { 0.72, 0.62, 0.48 },
 		on = { 0.40, 0.85, 0.40 }, hot = { 0.93, 0.70, 0.20 }, violet = { 0.86, 0.20, 0.14 }, deep = { 0.55, 0.10, 0.07 },
-		ink = { 0.945, 0.89, 0.77 }, inkText = { 0.10, 0.07, 0.06 }, danger = { 0.86, 0.20, 0.14 }, headColor = { 0.95, 0.89, 0.77 },
+		ink = { 0.945, 0.89, 0.77 }, inkText = { 0.10, 0.07, 0.06 }, danger = { 0.86, 0.20, 0.14 }, headColor = { 0.95, 0.89, 0.77 }, onAccent = { 0.98, 0.94, 0.85 },
 	},
 	arcade = {
 		head = "Teko", title = "Teko", label = "Teko", titleSize = 24, headScale = 1.2, labelSize = 16, neon = true,
@@ -110,10 +110,22 @@ end
 function look.get() return STYLES[look.key()] end
 function look.isClassic() return look.key() == "classic" end
 
--- A font path for a role: head (callouts, the window's name), title (card titles), label, body
+-- Fonts with no lower case: fine on callouts and cards, but the window's menus, buttons and labels
+-- stay in normal case, so those use the look's own font only when it has lower case.
+local CAPS_ONLY = { Bangers = true, BebasNeue = true, CinzelDecorative = true }
+
+-- A font path for a role: head (callouts, the window's name), title (card titles), label, body,
+-- menu (the window's menus, buttons and labels), heading (the window's page headings)
 function look.font(role)
 	local s = look.get()
-	local name = s[role] or (role == "label" and s.title) or nil
+	local name
+	if role == "menu" then
+		name = s.label and not CAPS_ONLY[s.label] and s.label or nil
+	elseif role == "heading" then
+		name = s.title and not CAPS_ONLY[s.title] and s.title or (s.title == "CinzelDecorative" and "Fonts\\MORPHEUS.TTF") or nil
+	else
+		name = s[role] or (role == "label" and s.title) or nil
+	end
 	if not name then return STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF" end
 	if name:find("\\", 1, true) then return name end
 	return FONTS .. name .. ".ttf"
@@ -128,6 +140,12 @@ end
 
 function look.color(key) return unpack(look.get()[key] or { 1, 1, 1 }) end
 function look.upper(text) return look.get().caps and strupper(text or "") or text end
+-- The size for the menu font: Teko is narrow, so it gets a few points more
+function look.menuSize(size)
+	local s = look.get()
+	if s.label == "Teko" then return size + 4 end
+	return size
+end
 
 -- ---------------------------------------------------------------------------------------------
 -- Painting a card (the alerts, the DENIED card, the dialog): the look's own
@@ -137,6 +155,13 @@ local function part(f, t) f.lookParts = f.lookParts or {} table.insert(f.lookPar
 function look.clear(f)
 	for _, t in ipairs(f.lookParts or {}) do t:Hide() end
 	f.lookParts = {}
+end
+
+-- Stretches a brush stroke to the text on it, so wide fonts (Alfa Slab, Cinzel) never run off the end.
+-- `lead` is the space before the text (an icon), `pad` the ink left after it.
+function look.fitBrush(tex, fs, minW, lead, pad)
+	local w = fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth() or fs:GetStringWidth() or 0
+	tex:SetWidth(math.max(minW, (lead or 0) + w + (pad or 90)))
 end
 
 function look.paint(f, opts)
@@ -219,13 +244,13 @@ function look.button(parent, text, w, h, primary)
 	b:SetBackdropColor(base[1], base[2], base[3], primary and 0.92 or 0.9)
 	b:SetBackdropBorderColor(edge[1], edge[2], edge[3], 1)
 	b.label = b:CreateFontString(nil, "OVERLAY")
-	look.setFont(b.label, s.label and "label" or "body", s.label and (s.labelSize or 13) or 11)
+	look.setFont(b.label, "menu", look.menuSize(11))
 	b.label:SetPoint("CENTER", 0, 0)
-	local tc = primary and (s.inkText or { 1, 1, 1 }) or s.text
+	local tc = primary and (s.onAccent or { 1, 1, 1 }) or s.text
 	if primary and look.key() == "hud" then tc = { 0.05, 0.04, 0.02 } end
 	b.label:SetTextColor(tc[1], tc[2], tc[3])
-	b.label:SetText(look.upper(text))
-	b.SetLabel = function(self, t) self.label:SetText(look.upper(t)) end
+	b.label:SetText(text)
+	b.SetLabel = function(self, t) self.label:SetText(t) end
 	b:SetScript("OnEnter", function(self) self:SetBackdropBorderColor(s.gold[1], s.gold[2], s.gold[3], 1) end)
 	b:SetScript("OnLeave", function(self) self:SetBackdropBorderColor(edge[1], edge[2], edge[3], 1) end)
 	return b

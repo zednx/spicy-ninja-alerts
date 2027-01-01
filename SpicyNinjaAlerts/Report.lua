@@ -36,10 +36,10 @@ end
 local function label(parent, text, size)
 	local s = ns.look.get()
 	local fs = parent:CreateFontString(nil, "OVERLAY")
-	ns.look.setFont(fs, s.label and "label" or "body", size or (s.label and 14 or 12))
+	ns.look.setFont(fs, "menu", ns.look.menuSize(size and math.max(11, size - 2) or 11))
 	fs:SetTextColor(s.muted[1], s.muted[2], s.muted[3])
 	fs:SetJustifyH("LEFT")
-	fs:SetText(ns.look.upper(text))
+	fs:SetText(text)
 	return fs
 end
 
@@ -99,10 +99,11 @@ local function build()
 	icon:SetPoint("TOPLEFT", 16, -12)
 	f.title = f:CreateFontString(nil, "OVERLAY")
 	ns.look.setFont(f.title, "head", s.classic and 20 or 28, s.classic and "" or "OUTLINE")
-	local hc = s.inkText or s.headColor
+	local hc = s.headColor
 	f.title:SetTextColor(hc[1], hc[2], hc[3])
 	f.title:SetPoint("LEFT", icon, "RIGHT", 10, 0)
-	f.title:SetText(ns.look.upper("Mark a ninja"))
+	f.title:SetText("Mark a ninja")
+	ns.look.fitBrush(brush, f.title, 330, 66, 90)
 	local close = ns.look.button(f, "x", 24, 22)
 	close:SetPoint("TOPRIGHT", -10, -10)
 	close:SetScript("OnClick", function() f:Hide() end)

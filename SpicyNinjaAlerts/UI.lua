@@ -29,8 +29,8 @@ end
 
 local function heading(parent, str, size)
 	local s = S()
-	local fs = text(parent, "title", size or (s.titleSize or 18), s.gold)
-	fs:SetText(ns.look.upper(str))
+	local fs = text(parent, "heading", size or (s.titleSize or 18), s.gold)
+	fs:SetText(str)
 	return fs
 end
 
@@ -101,7 +101,7 @@ local function segmented(parent, choices, get, set)
 			if b.SetBackdropColor then
 				local c = on and s.accent or s.field
 				b:SetBackdropColor(c[1], c[2], c[3], 0.95)
-				if b.label then local t = on and (s.inkText or { 1, 1, 1 }) or s.text b.label:SetTextColor(t[1], t[2], t[3]) end
+				if b.label then local t = on and (s.onAccent or { 1, 1, 1 }) or s.text b.label:SetTextColor(t[1], t[2], t[3]) end
 			end
 			if b.LockHighlight then if on then b:LockHighlight() else b:UnlockHighlight() end end
 		end
@@ -168,10 +168,12 @@ local function buildWindow()
 	icon:SetTexture(ns.ICON)
 	icon:SetSize(58, 58)
 	icon:SetPoint("TOPLEFT", 18, -12)
-	local name = text(f, "head", s.classic and 22 or 32, s.inkText or s.headColor, s.classic and "" or "OUTLINE")
+	-- (the name sits on the red stroke, so it's always the light head colour, never the dark ink text)
+	local name = text(f, "head", s.classic and 22 or (s.headerSize or 32), s.headColor, s.classic and "" or "OUTLINE")
 	name:SetPoint("LEFT", icon, "RIGHT", 10, 6)
 	name:SetText(ns.look.upper("Spicy Ninja Alerts"))
-	local tag = text(f, "body", 11, s.inkText or { 0.95, 0.88, 0.80 })
+	ns.look.fitBrush(band, name, 420, 82, 110)
+	local tag = text(f, "body", 11, { 0.95, 0.88, 0.80 })
 	tag:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 2, -2)
 	tag:SetText("Loot ninjas, marked, shared and called out.   v" .. ns.VERSION)
 	local close = ns.look.button(f, "x", 26, 24)
@@ -199,9 +201,9 @@ local function buildWindow()
 		b.bar:SetPoint("BOTTOMLEFT")
 		b.bar:SetWidth(3)
 		b.bar:SetColorTexture(s.accent[1], s.accent[2], s.accent[3], 1)
-		b.text = text(b, s.label and "label" or "body", s.label and 17 or 13)
+		b.text = text(b, "menu", ns.look.menuSize(13))
 		b.text:SetPoint("LEFT", 14, 0)
-		b.text:SetText(ns.look.upper(item.label))
+		b.text:SetText(item.label)
 		b.id = item.id
 		b:SetScript("OnClick", function() ui.show(item.id) end)
 		f.navButtons[#f.navButtons + 1] = b
@@ -358,9 +360,9 @@ function builders.home(p)
 		tile:SetPoint("TOPLEFT", (i - 1) * (TILE_W + 10), -34)
 		tile.value = text(tile, "head", s.classic and 26 or 32, i == 3 and s.danger or s.gold, s.classic and "" or "")
 		tile.value:SetPoint("TOPLEFT", 12, -8)
-		tile.label = text(tile, s.label and "label" or "body", s.label and 14 or 11, s.muted)
+		tile.label = text(tile, "menu", ns.look.menuSize(11), s.muted)
 		tile.label:SetPoint("BOTTOMLEFT", 12, 10)
-		tile.label:SetText(ns.look.upper(t[2]))
+		tile.label:SetText(t[2])
 		tiles[t[1]] = tile
 	end
 	-- what to do
@@ -396,7 +398,7 @@ function builders.home(p)
 		local t = ns.db().totals
 		tiles.mine.value:SetText(mine)
 		tiles.heard.value:SetText(heard)
-		tiles.heard.label:SetText(ns.look.upper(senders > 0 and ("Shared by " .. senders .. (senders == 1 and " player" or " players")) or "Shared with you"))
+		tiles.heard.label:SetText(senders > 0 and ("Shared by " .. senders .. (senders == 1 and " player" or " players")) or "Shared with you")
 		tiles.denied.value:SetText(t.denied or 0)
 		tiles.spotted.value:SetText(t.spotted or 0)
 		local rows = ns.list.sorted("all")
@@ -551,14 +553,14 @@ function builders.alerts(p)
 	local top, X0, CW = -66, 150, 54
 	local SX = X0 + #COLS * CW
 	for i, c in ipairs(COLS) do
-		local l = text(p, s.label and "label" or "body", s.label and 14 or 11, s.muted)
+		local l = text(p, "menu", ns.look.menuSize(11), s.muted)
 		l:SetPoint("TOPLEFT", X0 + (i - 1) * CW, top)
-		l:SetText(ns.look.upper(c[2]))
+		l:SetText(c[2])
 	end
 	for _, h in ipairs({ { "Sound", SX }, { "Voice", SX + 152 } }) do
-		local l = text(p, s.label and "label" or "body", s.label and 14 or 11, s.muted)
+		local l = text(p, "menu", ns.look.menuSize(11), s.muted)
 		l:SetPoint("TOPLEFT", h[2], top)
-		l:SetText(ns.look.upper(h[1]))
+		l:SetText(h[1])
 	end
 	local soundChoices = {}
 	for _, snd in ipairs(ns.SOUNDS) do soundChoices[#soundChoices + 1] = { snd.key, snd.label } end
@@ -647,13 +649,13 @@ function builders.sharing(p)
 	local intro = text(p, "body", 12, s.text)
 	intro:SetPoint("TOPLEFT", 0, -30)
 	intro:SetWidth(580)
-	intro:SetText("Your marks go to guildmates (and friends, if you switch it on) who run Spicy Ninja Alerts, and theirs come to you. Each player only shares their own marks, so every report shows who made it. Nothing is sent from battlegrounds.")
+	intro:SetText("Your marks go to guildmates and friends who run Spicy Ninja Alerts, and theirs come to you. Each player only shares their own marks, so every report shows who made it. Nothing is sent from battlegrounds.")
 	local widgets = {}
 	local opts = {
 		{ "Share with my guild", "shareGuild", "On by default. Your marks go to guildmates who run it." },
 		{ "Share with my friends", "shareFriends", "On by default. Friends (and Battle.net friends on your realm) who run it swap lists with you by whisper." },
 		{ "Alert me for ninjas others reported", "useShared", "Off: their reports still show on tooltips and the list, but only your own marks set off alerts." },
-		{ "Tell me when a guildmate DENIES a ninja", "denyFeed" },
+		{ "Tell me when a guildmate denies a ninja", "denyFeed" },
 	}
 	for i, o in ipairs(opts) do
 		local t = toggle(p, o[1], function() return cfg()[o[2]] end, function(v)
@@ -785,7 +787,7 @@ function ui.showLog()
 		box:SetScript("OnEscapePressed", function() logFrame:Hide() end)
 		scroll:SetScrollChild(box)
 		logFrame.box = box
-		local title = text(logFrame, "title", 16, S().gold)
+		local title = text(logFrame, "heading", 16, S().gold)
 		title:SetPoint("TOPLEFT", 12, -10)
 		title:SetText("Debug log (select all and copy)")
 		local close = ns.look.button(logFrame, "x", 24, 22)
