@@ -424,6 +424,15 @@ function detect.probe()
 		"Friendly nameplates shown: " .. yes(GetCVarBool and GetCVarBool("nameplateShowFriends")) .. " (nearby ninjas on nameplates need them)",
 		"Loot lines seen this session: " .. tostring(#(ns.db().loot or {})),
 	}
+	-- the game's sounds: which sound kit each plays here (or the raid warning, when none is there)
+	local kits = {}
+	for _, snd in ipairs(ns.SOUNDS) do
+		if snd.kit then
+			local id, name = ns.soundKit(snd)
+			kits[#kits + 1] = snd.label .. " " .. (id and ("|cff33ff55" .. name .. "|r") or "|cffff5533raid warning instead|r")
+		end
+	end
+	out[#out + 1] = "Game sounds: " .. table.concat(kits, ", ")
 	if not (hooks.applicantRow or hooks.searchRow) then out[#out + 1] = "(Open the Group Finder once, then probe again: it loads on first use.)" end
 	return out
 end

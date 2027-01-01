@@ -298,11 +298,31 @@ ns.SOUNDS = {
 	{ key = "denied", label = "DENIED stamp" },
 	{ key = "sting", label = "Blade ring" },
 	{ key = "vanish", label = "Smoke puff" },
-	{ key = "raidwarning", label = "Raid warning", kit = "RAID_WARNING" },
-	{ key = "readycheck", label = "Ready check", kit = "READY_CHECK" },
-	{ key = "alarmclock", label = "Alarm clock", kit = "ALARM_CLOCK_WARNING_3" },
+	-- the game's own (by sound kit name, tried in order; a client without any of them plays the raid warning)
+	{ key = "raidwarning", label = "Raid warning", kit = { "RAID_WARNING" } },
+	{ key = "bosswarning", label = "Boss warning", kit = { "RAID_BOSS_EMOTE_WARNING" } },
+	{ key = "pvpalert", label = "PvP alert", kit = "faction" },
+	{ key = "pvpqueue", label = "PvP queue pop", kit = { "PVP_THROUGH_QUEUE" } },
+	{ key = "readycheck", label = "Ready check", kit = { "READY_CHECK" } },
+	{ key = "alarmclock", label = "Alarm clock", kit = { "ALARM_CLOCK_WARNING_3" } },
 	{ key = "none", label = "No sound" },
 }
+local RAID_WARNING_FILE = 567397 -- sound/interface/raidwarning.ogg
+-- The battleground's warning horn for your own side (the one that plays when a flag is taken)
+local function factionKits()
+	local f = type(UnitFactionGroup) == "function" and UnitFactionGroup("player")
+	if f == "Alliance" then return { "PVP_WARNING_ALLIANCE", "PVP_WARNING_HORDE" } end
+	return { "PVP_WARNING_HORDE", "PVP_WARNING_ALLIANCE" }
+end
+-- The sound kit id a sound resolves to on this client, or nil (then the raid warning file plays)
+function ns.soundKit(entry)
+	local kits = entry.kit == "faction" and factionKits() or entry.kit
+	if type(SOUNDKIT) ~= "table" or type(kits) ~= "table" then return nil end
+	for _, name in ipairs(kits) do
+		if type(SOUNDKIT[name]) == "number" then return SOUNDKIT[name], name end
+	end
+	return nil
+end
 function ns.soundLabel(key)
 	for _, s in ipairs(ns.SOUNDS) do if s.key == key then return s.label end end
 	return key
@@ -313,8 +333,10 @@ function ns.playSound(key)
 	for _, s in ipairs(ns.SOUNDS) do
 		if s.key == key then
 			if s.kit then
-				local id = type(SOUNDKIT) == "table" and SOUNDKIT[s.kit]
-				if id then pcall(PlaySound, id, channel) end
+				local id = ns.soundKit(s)
+				local ok, played = false, false
+				if id then ok, played = pcall(PlaySound, id, channel) end
+				if not ok or played == false then pcall(PlaySoundFile, RAID_WARNING_FILE, channel) end
 			else
 				local folder = (ns.cfg() and ns.cfg().quiet) and "Sounds\\quiet\\" or "Sounds\\"
 				pcall(PlaySoundFile, ns.MEDIA .. folder .. key .. ".ogg", channel)

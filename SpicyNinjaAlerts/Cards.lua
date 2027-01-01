@@ -96,7 +96,7 @@ end
 local lastCallout
 function cards.postLast()
 	if not lastCallout then ns.chat("No ninja to call out yet.") return end
-	ns.post(cards.calloutLine(lastCallout))
+	cards.postToGroup(cards.calloutLine(lastCallout))
 end
 
 -- ---------------------------------------------------------------------------------------------
@@ -398,12 +398,19 @@ local function step(card, elapsed)
 	end
 end
 
+-- Posts a line to the party or raid; out of a group (a test card), shows in chat what it would post
+function cards.postToGroup(line)
+	if ns.groupChannel() then ns.post(line) return end
+	ns.chat("Not in a group, so nothing was posted. In a group, your party or raid would see:")
+	ns.chat("|cffffd100" .. (line or "") .. "|r")
+end
+
 -- Buttons for a card, by kind: { label, fn, primary }
 local function buttonsFor(card, kind, info, ctx)
 	local list = {}
 	local function add(label, fn, primary) list[#list + 1] = { label = label, fn = fn, primary = primary } end
 	if kind == "group" or kind == "applicant" or kind == "nearby" or kind == "whisper" or kind == "invited" then
-		if ns.groupChannel() then add("Call out", function() ns.post(cards.calloutLine(info)) end, true) end
+		add("Call out", function() cards.postToGroup(cards.calloutLine(info)) end, true)
 	end
 	if kind == "group" and ctx and ctx.canKick then
 		add("Kick", function() cards.kick(info) cards.remove(card, true) end)
@@ -412,7 +419,7 @@ local function buttonsFor(card, kind, info, ctx)
 	elseif kind == "applicant" and ctx and ctx.applicantID then
 		add("Decline", function() cards.declineApplicant(info, ctx.applicantID) cards.remove(card, true) end)
 	elseif kind == "denied" then
-		if ns.groupChannel() then add("Post to group", function() ns.post(cards.deniedLine(info)) end, true) end
+		add("Post to group", function() cards.postToGroup(cards.deniedLine(info)) end, true)
 		if U.guildName() then add("Tell guild", function() ns.post(cards.deniedLine(info), "GUILD") end) end
 	elseif kind == "sense" then
 		add("Mark as ninja", function()
