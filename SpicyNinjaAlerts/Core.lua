@@ -147,13 +147,13 @@ ns.DEFAULTS = {
 	quiet = false,          -- the quieter copies of our sounds
 	soundChannel = "Master",
 	alerts = {
-		group = { card = true, callout = true, sound = "alarm", chat = true, flash = true },
-		invite = { card = true, callout = true, sound = "alarm", chat = true, flash = true },
-		applicant = { card = true, callout = true, sound = "alarm", chat = true, flash = false },
-		nearby = { card = true, callout = true, sound = "spotted", chat = true, flash = false },
-		whisper = { card = true, callout = false, sound = "sting", chat = true, flash = false },
-		denied = { card = true, callout = true, sound = "denied", chat = true, flash = true },
-		sense = { card = true, callout = false, sound = "sting", chat = true, flash = false },
+		group = { card = true, callout = true, sound = "alarm", chat = true, flash = true, voice = "none" },
+		invite = { card = true, callout = true, sound = "alarm", chat = true, flash = true, voice = "none" },
+		applicant = { card = true, callout = true, sound = "alarm", chat = true, flash = false, voice = "none" },
+		nearby = { card = true, callout = true, sound = "spotted", chat = true, flash = false, voice = "none" },
+		whisper = { card = true, callout = false, sound = "sting", chat = true, flash = false, voice = "none" },
+		denied = { card = true, callout = true, sound = "denied", chat = true, flash = true, voice = "random" },
+		sense = { card = true, callout = false, sound = "sting", chat = true, flash = false, voice = "none" },
 	},
 	nearbyEvery = 300,      -- seconds before the same ninja nearby alerts again
 	tagChat = true,         -- [NINJA] in front of a listed player's chat lines
@@ -178,13 +178,13 @@ ns.DEFAULTS = {
 ns.PRESETS = {
 	dramatic = ns.DEFAULTS.alerts,
 	subtle = {
-		group = { card = true, callout = false, sound = "sting", chat = true, flash = false },
-		invite = { card = true, callout = false, sound = "sting", chat = true, flash = false },
-		applicant = { card = true, callout = false, sound = "sting", chat = true, flash = false },
-		nearby = { card = false, callout = false, sound = "none", chat = true, flash = false },
-		whisper = { card = false, callout = false, sound = "none", chat = true, flash = false },
-		denied = { card = true, callout = false, sound = "sting", chat = true, flash = false },
-		sense = { card = true, callout = false, sound = "none", chat = true, flash = false },
+		group = { card = true, callout = false, sound = "sting", chat = true, flash = false, voice = "none" },
+		invite = { card = true, callout = false, sound = "sting", chat = true, flash = false, voice = "none" },
+		applicant = { card = true, callout = false, sound = "sting", chat = true, flash = false, voice = "none" },
+		nearby = { card = false, callout = false, sound = "none", chat = true, flash = false, voice = "none" },
+		whisper = { card = false, callout = false, sound = "none", chat = true, flash = false, voice = "none" },
+		denied = { card = true, callout = false, sound = "sting", chat = true, flash = false, voice = "none" },
+		sense = { card = true, callout = false, sound = "none", chat = true, flash = false, voice = "none" },
 	},
 }
 
@@ -285,14 +285,14 @@ end)
 -- ---------------------------------------------------------------------------------------------
 -- Our own sounds, then some of the game's (by sound kit name, looked up in SOUNDKIT)
 ns.SOUNDS = {
-	{ key = "alarm", label = "Ninja alarm (taiko and gong)" },
+	{ key = "alarm", label = "Ninja alarm" },
 	{ key = "spotted", label = "Blade and drum" },
 	{ key = "denied", label = "DENIED stamp" },
 	{ key = "sting", label = "Blade ring" },
 	{ key = "vanish", label = "Smoke puff" },
-	{ key = "raidwarning", label = "Raid warning (game)", kit = "RAID_WARNING" },
-	{ key = "readycheck", label = "Ready check (game)", kit = "READY_CHECK" },
-	{ key = "alarmclock", label = "Alarm clock (game)", kit = "ALARM_CLOCK_WARNING_3" },
+	{ key = "raidwarning", label = "Raid warning", kit = "RAID_WARNING" },
+	{ key = "readycheck", label = "Ready check", kit = "READY_CHECK" },
+	{ key = "alarmclock", label = "Alarm clock", kit = "ALARM_CLOCK_WARNING_3" },
 	{ key = "none", label = "No sound" },
 }
 function ns.soundLabel(key)
@@ -314,6 +314,31 @@ function ns.playSound(key)
 			return
 		end
 	end
+end
+
+-- Voice lines (Media/Voice): each alert can play one after its sound: none, a random one (never the
+-- same twice running) or a set one
+ns.VOICE = {
+	{ key = "averted", label = "Averted" }, { key = "seeya", label = "Seeya" }, { key = "seeya2", label = "Seeya 2" },
+	{ key = "loser", label = "Loser" }, { key = "loser1", label = "Loser 1" }, { key = "loser2", label = "Loser 2" },
+	{ key = "loser3", label = "Loser 3" }, { key = "sucker", label = "Sucker" }, { key = "yousuck", label = "You suck" },
+	{ key = "dirtbag", label = "Dirtbag" }, { key = "nomercy", label = "No mercy" }, { key = "friendlyfire", label = "Friendly fire" },
+	{ key = "deathwarrant", label = "Death warrant" }, { key = "judgement", label = "Judgement" },
+}
+local lastVoice
+function ns.playVoice(which)
+	if not which or which == "none" then return nil end
+	local key = which
+	if which == "random" then
+		local n = #ns.VOICE
+		local i = math.random(n)
+		if ns.VOICE[i].key == lastVoice then i = i % n + 1 end
+		key = ns.VOICE[i].key
+	end
+	lastVoice = key
+	local folder = (ns.cfg() and ns.cfg().quiet) and "Voice\\quiet\\" or "Voice\\"
+	pcall(PlaySoundFile, ns.MEDIA .. folder .. key .. ".ogg", ns.cfg() and ns.cfg().soundChannel or "Master")
+	return key
 end
 
 -- ---------------------------------------------------------------------------------------------

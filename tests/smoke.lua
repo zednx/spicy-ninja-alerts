@@ -234,6 +234,36 @@ step("every alert's demo, and the animations run to the end", function()
   assert(#ns.cards.stack == 0, "cards left: " .. #ns.cards.stack)
 end)
 
+step("NINJA DENIED plays a voice line, never the same twice running", function()
+  for _ = 1, 3 do env.runTimers() end -- (what earlier steps left waiting)
+  local played = {}
+  local orig = PlaySoundFile
+  PlaySoundFile = function(path) played[#played + 1] = path return true end
+  ns.cards.demo("denied")
+  env.runTimers()
+  ns.cards.demo("denied")
+  env.runTimers()
+  PlaySoundFile = orig
+  local voices = {}
+  for _, p in ipairs(played) do if p:find("Voice") then voices[#voices + 1] = p end end
+  assert(#voices == 2, "voice lines: " .. #voices)
+  assert(voices[1] ~= voices[2], "the same voice twice")
+end)
+
+step("every sound and voice line has its file and a quiet copy", function()
+  local function exists(path) local f = io.open(path) if f then f:close() return true end return false end
+  for _, snd in ipairs(ns.SOUNDS) do
+    if not snd.kit and snd.key ~= "none" then
+      assert(exists(root .. "/Media/Sounds/" .. snd.key .. ".ogg"), snd.key)
+      assert(exists(root .. "/Media/Sounds/quiet/" .. snd.key .. ".ogg"), "quiet " .. snd.key)
+    end
+  end
+  for _, v in ipairs(ns.VOICE) do
+    assert(exists(root .. "/Media/Voice/" .. v.key .. ".ogg"), v.key)
+    assert(exists(root .. "/Media/Voice/quiet/" .. v.key .. ".ogg"), "quiet " .. v.key)
+  end
+end)
+
 step("the report dialog: open for a target, save", function()
   setUnit("target", { name = "New Ninja", guid = "Player-1-0CCC", class = "PRIEST" })
   ns.report.open({ unit = "target" })

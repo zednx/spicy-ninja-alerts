@@ -26,6 +26,7 @@ local HEADLINES = {
 	nearby = "NINJA SPOTTED", whisper = "A NINJA WHISPERS", denied = "NINJA DENIED", sense = "DID THEY JUST NINJA?",
 	invited = "YOU INVITED A NINJA",
 }
+HEADLINES.denied = "LOOT SAVED"
 -- The callout's big line (shorter, louder)
 local CALLOUTS = {
 	group = "NINJA IN THE GROUP!", invite = "A NINJA WANTS IN!", applicant = "NINJA IN THE QUEUE!",
@@ -128,12 +129,12 @@ local callout
 local function buildCallout()
 	local f = CreateFrame("Frame", "SpicyNinjaAlertsCallout", UIParent)
 	f:SetSize(640, 150)
-	f:SetFrameStrata("HIGH")
+	f:SetFrameStrata("DIALOG")
 	f:EnableMouse(false)
 	f.brush = f:CreateTexture(nil, "BACKGROUND")
 	f.brush:SetTexture(ART .. "Brush")
-	f.brush:SetSize(600, 132)
-	f.brush:SetPoint("CENTER", 0, 4)
+	f.brush:SetSize(680, 158)
+	f.brush:SetPoint("CENTER", 0, -2)
 	f.glow = f:CreateTexture(nil, "BACKGROUND", nil, -1)
 	f.glow:SetTexture(ART .. "Glow")
 	f.glow:SetBlendMode("ADD")
@@ -146,8 +147,8 @@ local function buildCallout()
 	f.slash:SetPoint("CENTER", 0, 12)
 	f.stamp = f:CreateTexture(nil, "OVERLAY", nil, 2)
 	f.stamp:SetTexture(ART .. "Stamp")
-	f.stamp:SetSize(300, 150)
-	f.stamp:SetPoint("CENTER", 210, 8)
+	f.stamp:SetSize(240, 120)
+	f.stamp:SetPoint("CENTER", f.head, "RIGHT", -50, -4)
 	f.icon = f:CreateTexture(nil, "ARTWORK", nil, 3)
 	f.icon:SetTexture(ns.ICON)
 	f.icon:SetSize(62, 62)
@@ -174,7 +175,7 @@ local function buildCallout()
 			local st = math.max(0, t - 0.28)
 			local ss = st < 0.14 and (3 - 2 * (st / 0.14)) or 1
 			self.stamp:SetAlpha(t < 0.28 and 0 or math.min(1, st / 0.08))
-			self.stamp:SetSize(300 * ss, 150 * ss)
+			self.stamp:SetSize(240 * ss, 120 * ss)
 			-- a shake when it lands
 			local shake = (st > 0.14 and st < 0.5) and (1 - (st - 0.14) / 0.36) * 7 or 0
 			self:ClearAllPoints()
@@ -195,7 +196,7 @@ function cards.calloutAnchor()
 	return { "TOP", "TOP", 0, -130 }
 end
 
-function cards.showCallout(kind, info)
+function cards.showCallout(kind, info, ctx)
 	callout = callout or buildCallout()
 	local f = callout
 	local s = ns.look.get()
@@ -208,20 +209,32 @@ function cards.showCallout(kind, info)
 	f.brush:SetVertexColor(ink[1], ink[2], ink[3], s.inkAlpha or 0.92)
 	f.glow:SetVertexColor(danger[1], danger[2], danger[3], s.classic and 0.25 or 0.38)
 	f.slash:SetVertexColor(1, 0.95, 0.9, 1)
-	ns.look.setFont(f.head, "head", s.classic and 38 or 50, (s.veil or s.inkText) and "" or "OUTLINE")
+	ns.look.setFont(f.head, "head", math.floor(50 * (s.headScale or 1)), (s.veil or s.inkText) and "" or "OUTLINE")
 	local hc = kind == "denied" and danger or (s.inkText or s.headColor)
 	if kind ~= "denied" and not s.inkText then hc = danger end
 	f.head:SetTextColor(hc[1], hc[2], hc[3])
 	f.head:SetShadowOffset(2, -2)
 	f.head:SetShadowColor(0, 0, 0, s.inkText and 0 or 0.9)
-	f.head:SetText((s.prefix or "") .. (CALLOUTS[kind] or "NINJA!"))
+	-- (DENIED: the stamp is the headline, slammed over the ninja's name)
+	if kind == "denied" then
+		local t = s.inkText or s.text
+		f.head:SetTextColor(t[1], t[2], t[3])
+		f.head:SetText((s.prefix or "") .. strupper(info.name or "NINJA"))
+	else
+		f.head:SetText((s.prefix or "") .. (CALLOUTS[kind] or "NINJA!"))
+	end
 	ns.look.setFont(f.sub, "body", s.classic and 15 or 16, s.inkText and "" or "OUTLINE")
-	local sub = U.colorName(info.name, info.class)
+	local st = s.inkText or { 0.95, 0.92, 0.88 }
+	f.sub:SetTextColor(st[1], st[2], st[3])
+	-- (on a light stroke, the name in the look's red: class colours don't read on cream)
+	local sub = s.inkText and ("|c" .. U.hex(s.danger[1], s.danger[2], s.danger[3]) .. (info.name or "?") .. "|r") or U.colorName(info.name, info.class)
 	local e = info.best or {}
-	if kind == "sense" then
+	if kind == "denied" then
+		sub = (ctx and ctx.how) or "Gone from the group. The loot is safe."
+	elseif kind == "sense" then
 		sub = sub .. " left right after taking " .. (U.itemText(e.itemID) or "an item")
 	elseif e.reason then
-		sub = sub .. "  |cffd8cfc4" .. (s.inkText and "|cff2a1d14" or "") .. "\"" .. e.reason .. "\"|r"
+		sub = sub .. "  \"" .. e.reason .. "\""
 	end
 	f.sub:SetText(sub)
 	f.denied = kind == "denied"
@@ -244,7 +257,7 @@ cards.stack = stack
 function cards.anchor()
 	local p = cfg().cardPoint
 	if type(p) == "table" and p[1] then return p end
-	return { "TOPRIGHT", "TOPRIGHT", -40, -210 }
+	return { "TOPRIGHT", "TOPRIGHT", -40, -300 }
 end
 
 local function layout()
@@ -330,7 +343,7 @@ local function step(card, elapsed)
 	if card.stamp then
 		local st = math.max(0, card.t - 0.3)
 		local ss = st < 0.12 and (2.6 - 1.6 * (st / 0.12)) or 1
-		card.stamp:SetSize(150 * ss, 75 * ss)
+		card.stamp:SetSize(140 * ss, 70 * ss)
 		card.stamp:SetAlpha(card.t < 0.3 and 0 or math.min(0.92, st / 0.06))
 	end
 	-- the timer (paused while the mouse is over it)
@@ -441,7 +454,7 @@ function cards.card(kind, info, ctx)
 	title:SetText((s.prefix or "") .. ns.look.upper(HEADLINES[kind] or "NINJA"))
 	local name = font(card, "body", 15, 1, 1, 1)
 	name:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
-	name:SetText(U.colorName(info.name, info.class) .. (info.count and info.count > 1 and ("  |cffffd100x" .. info.count .. " reports|r") or ""))
+	name:SetText(U.colorName(info.name, info.class) .. (kind ~= "denied" and info.count and info.count > 1 and ("  |cffffd100x" .. info.count .. " reports|r") or ""))
 	local e = info.best or {}
 	local lines = {}
 	if kind == "sense" then
@@ -449,15 +462,15 @@ function cards.card(kind, info, ctx)
 	elseif kind == "denied" then
 		lines[#lines + 1] = (ctx and ctx.how) or "Gone from the group. The loot is safe."
 	end
-	if e.reason and kind ~= "sense" then lines[#lines + 1] = "|cffe8dccb\"" .. e.reason .. "\"|r" end
-	local where = {}
-	if kind ~= "sense" and U.num(e.itemID) then
+	if e.reason and kind ~= "sense" and kind ~= "denied" then lines[#lines + 1] = "|cffe8dccb\"" .. e.reason .. "\"|r" end
+	if kind ~= "sense" and kind ~= "denied" and U.num(e.itemID) then
 		local ic = U.itemIcon(e.itemID)
-		where[#where + 1] = (ic and ("|T" .. ic .. ":14:14|t ") or "") .. U.itemText(e.itemID)
+		lines[#lines + 1] = (ic and ("|T" .. ic .. ":14:14|t ") or "") .. U.itemText(e.itemID)
 	end
-	if e.zone then where[#where + 1] = e.zone end
-	if e.when and kind ~= "sense" then where[#where + 1] = U.ago(e.when) end
-	if #where > 0 then lines[#lines + 1] = table.concat(where, "  |cff7a6f66-|r  ") end
+	local where = {}
+	if e.zone and kind ~= "denied" then where[#where + 1] = e.zone end
+	if e.when and kind ~= "sense" and kind ~= "denied" then where[#where + 1] = U.ago(e.when) end
+	if #where > 0 then lines[#lines + 1] = "|cffb8aea4" .. table.concat(where, "  -  ") .. "|r" end
 	local body = font(card, "body", 12, s.text[1], s.text[2], s.text[3])
 	body:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -5)
 	body:SetWidth(W - x - PAD)
@@ -478,8 +491,8 @@ function cards.card(kind, info, ctx)
 		card.stamp = card:CreateTexture(nil, "OVERLAY", nil, 4)
 		card.stamp:SetTexture(ART .. "Stamp")
 		card.stamp:SetVertexColor(danger[1], danger[2], danger[3], 1)
-		card.stamp:SetSize(150, 75)
-		card.stamp:SetPoint("CENTER", card, "TOPRIGHT", -90, -46)
+		card.stamp:SetSize(140, 70)
+		card.stamp:SetPoint("CENTER", card, "TOPRIGHT", -84, -50)
 		card.stamp:SetRotation(-0.22)
 	end
 	-- buttons
@@ -545,7 +558,12 @@ function cards.alert(kind, info, ctx)
 		end
 	end
 	if a.sound then ns.playSound(a.sound) end
-	if a.callout then cards.showCallout(kind, info) end
+	-- a voice line after the sound (DENIED: once the stamp has landed)
+	if a.voice and a.voice ~= "none" then
+		local which = a.voice
+		C_Timer.After(kind == "denied" and 0.55 or 0.45, function() ns.playVoice(which) end)
+	end
+	if a.callout then cards.showCallout(kind, info, ctx) end
 	if a.flash then local d = ns.look.get().danger cards.flash(d[1], d[2], d[3]) end
 	if a.card then cards.card(kind, info, ctx) end
 	if kind ~= "denied" and kind ~= "sense" then ns.list.bump(info, "spotted") end

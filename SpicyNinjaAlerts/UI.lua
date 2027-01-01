@@ -7,7 +7,7 @@ local U = ns.U
 local ui = {}
 ns.ui = ui
 
-local WIN_W, WIN_H, NAV_W = 780, 540, 168
+local WIN_W, WIN_H, NAV_W = 900, 560, 168
 local window
 local pages, current = {}, "home"
 
@@ -170,7 +170,7 @@ local function buildWindow()
 	local name = text(f, "head", s.classic and 22 or 32, s.inkText or s.headColor, s.classic and "" or "OUTLINE")
 	name:SetPoint("LEFT", icon, "RIGHT", 10, 6)
 	name:SetText(ns.look.upper("Spicy Ninja Alerts"))
-	local tag = text(f, "body", 11, s.inkText or s.muted)
+	local tag = text(f, "body", 11, s.inkText or { 0.95, 0.88, 0.80 })
 	tag:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 2, -2)
 	tag:SetText("Loot ninjas, marked, shared and called out.   v" .. ns.VERSION)
 	local close = ns.look.button(f, "x", 26, 24)
@@ -288,14 +288,17 @@ local function rowPool(p, top, rowH, fill)
 		r.title:SetPoint("TOPLEFT", rowH, -7)
 		r.title:SetPoint("RIGHT", -200, 0)
 		r.title:SetWordWrap(false)
+		r.title:SetHeight(16)
 		r.line = text(r, "body", 11, s.text)
 		r.line:SetPoint("TOPLEFT", r.title, "BOTTOMLEFT", 0, -3)
 		r.line:SetPoint("RIGHT", -200, 0)
 		r.line:SetWordWrap(false)
+		r.line:SetHeight(14)
 		r.meta = text(r, "body", 10, s.muted)
 		r.meta:SetPoint("TOPLEFT", r.line, "BOTTOMLEFT", 0, -3)
 		r.meta:SetPoint("RIGHT", -200, 0)
 		r.meta:SetWordWrap(false)
+		r.meta:SetHeight(13)
 		r.b1 = ns.look.button(r, "", 92, 22)
 		r.b1:SetPoint("RIGHT", -8, 0)
 		r.b2 = ns.look.button(r, "", 92, 22)
@@ -424,7 +427,7 @@ function builders.list(p)
 	seg:SetPoint("TOPLEFT", 0, -32)
 	local search = CreateFrame("EditBox", nil, p, "BackdropTemplate")
 	search:SetSize(170, 24)
-	search:SetPoint("TOPRIGHT", 0, -31)
+	search:SetPoint("TOPRIGHT", 0, 0)
 	search:SetAutoFocus(false)
 	search:SetBackdrop({ bgFile = ns.look.WHITE, edgeFile = ns.look.WHITE, edgeSize = 1 })
 	search:SetBackdropColor(s.field[1], s.field[2], s.field[3], 1)
@@ -432,7 +435,14 @@ function builders.list(p)
 	search:SetTextInsets(8, 8, 0, 0)
 	search:SetFont(ns.look.font("body"), 12, "")
 	search:SetTextColor(s.text[1], s.text[2], s.text[3])
-	search:SetScript("OnTextChanged", function(self) state.search = self:GetText() or "" p.update() end)
+	local hintText = text(search, "body", 12, s.muted)
+	hintText:SetPoint("LEFT", 8, 0)
+	hintText:SetText("Search names, reasons, places")
+	search:SetScript("OnTextChanged", function(self)
+		state.search = self:GetText() or ""
+		hintText:SetShown(state.search == "")
+		p.update()
+	end)
 	search:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
 	local add = ns.look.button(p, "+ Mark a ninja", 130, 24, true)
 	add:SetPoint("RIGHT", search, "LEFT", -8, 0)
@@ -536,18 +546,23 @@ function builders.alerts(p)
 		end)
 	seg:SetPoint("LEFT", presetLabel, "RIGHT", 10, 0)
 	-- the table: a row per kind, a column per piece
-	local COLS = { { "card", "Card" }, { "callout", "Callout" }, { "flash", "Flash" }, { "chat", "Chat line" } }
-	local top = -66
+	local COLS = { { "card", "Card" }, { "callout", "Callout" }, { "flash", "Flash" }, { "chat", "Chat" } }
+	local top, X0, CW = -66, 150, 54
+	local SX = X0 + #COLS * CW
 	for i, c in ipairs(COLS) do
 		local l = text(p, s.label and "label" or "body", s.label and 14 or 11, s.muted)
-		l:SetPoint("TOPLEFT", 170 + (i - 1) * 62, top)
+		l:SetPoint("TOPLEFT", X0 + (i - 1) * CW, top)
 		l:SetText(ns.look.upper(c[2]))
 	end
-	local sl = text(p, s.label and "label" or "body", s.label and 14 or 11, s.muted)
-	sl:SetPoint("TOPLEFT", 170 + #COLS * 62, top)
-	sl:SetText(ns.look.upper("Sound"))
+	for _, h in ipairs({ { "Sound", SX }, { "Voice", SX + 152 } }) do
+		local l = text(p, s.label and "label" or "body", s.label and 14 or 11, s.muted)
+		l:SetPoint("TOPLEFT", h[2], top)
+		l:SetText(ns.look.upper(h[1]))
+	end
 	local soundChoices = {}
 	for _, snd in ipairs(ns.SOUNDS) do soundChoices[#soundChoices + 1] = { snd.key, snd.label } end
+	local voiceChoices = { { "none", "No voice" }, { "random", "Random" } }
+	for _, v in ipairs(ns.VOICE) do voiceChoices[#voiceChoices + 1] = { v.key, v.label } end
 	for r, kind in ipairs(KINDS) do
 		local y = top - 20 - (r - 1) * 28
 		local name = text(p, "body", 12)
@@ -560,19 +575,27 @@ function builders.alerts(p)
 				seg.update()
 			end)
 			t:SetSize(20, 20)
-			t:SetPoint("TOPLEFT", 176 + (i - 1) * 62, y - 2)
+			t:SetPoint("TOPLEFT", X0 + 6 + (i - 1) * CW, y - 2)
 			widgets[#widgets + 1] = t
 		end
-		local snd = cycler(p, 190, soundChoices, function() return cfg().alerts[kind[1]].sound end, function(v)
+		local snd = cycler(p, 146, soundChoices, function() return cfg().alerts[kind[1]].sound end, function(v)
 			cfg().alerts[kind[1]].sound = v
 			cfg().drama = "custom"
 			seg.update()
 			ns.playSound(v)
 		end)
-		snd:SetPoint("TOPLEFT", 170 + #COLS * 62, y)
+		snd:SetPoint("TOPLEFT", SX, y)
 		widgets[#widgets + 1] = snd
+		local voice = cycler(p, 120, voiceChoices, function() return cfg().alerts[kind[1]].voice or "none" end, function(v)
+			cfg().alerts[kind[1]].voice = v
+			cfg().drama = "custom"
+			seg.update()
+			ns.playVoice(v)
+		end)
+		voice:SetPoint("LEFT", snd, "RIGHT", 6, 0)
+		widgets[#widgets + 1] = voice
 		local try = ns.look.button(p, "Try", 44, 22)
-		try:SetPoint("LEFT", snd, "RIGHT", 6, 0)
+		try:SetPoint("LEFT", voice, "RIGHT", 6, 0)
 		try:SetScript("OnClick", function() ns.cards.demo(kind[1]) end)
 	end
 	-- the rest

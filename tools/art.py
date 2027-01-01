@@ -156,7 +156,7 @@ def brush():
     img = Image.fromarray((acc * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0 * k)).resize((W, H), Image.LANCZOS)
     a = np.array(img).astype(float) / 255
     grain = np.array(Image.fromarray((np.random.rand(32, 128) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)) / 255
-    a = np.clip((a - 0.18) * 1.7, 0, 1) * (0.82 + 0.18 * grain)
+    a = np.clip((a - 0.18) * 1.7, 0, 1) * (0.97 + 0.03 * grain)
     out = np.zeros((H, W, 4), np.uint8)
     out[:, :, :3] = 255  # white: tinted in game (ink black, chilli red...)
     out[:, :, 3] = (a * 255).astype(np.uint8)

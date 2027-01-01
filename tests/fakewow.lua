@@ -64,6 +64,7 @@ local function stub(name)
     if k == "SetGradient" then return function(self, orient, c1, c2, ...)
       if type(c1) == "table" and type(c2) == "table" then self.__grad = { orient, c1, c2 } else error("old SetGradient") end
     end end
+    if k == "SetRotation" then return function(self, v) self.__rot = v end end
     if k == "SetBlendMode" then return function(self, v) self.__blend = v end end
     if k == "SetBackdrop" then return function(self, t) self.__backdrop = t end end
     if k == "SetBackdropColor" then return function(self, r, g, b, a) self.__bdc = { r, g, b, a or 1 } end end

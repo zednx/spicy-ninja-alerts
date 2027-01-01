@@ -32,49 +32,49 @@ look.BLURBS = {
 -- ink (the brush stroke behind callouts), danger (the ninja's red), head/title/label/body fonts.
 local STYLES = {
 	original = {
-		head = "Bangers", title = "Bangers", label = "BebasNeue", titleSize = 20,
+		head = "Bangers", title = "Bangers", label = "BebasNeue", titleSize = 20, headScale = 1, labelSize = 13,
 		bg = { 0.086, 0.071, 0.059 }, panel = { 0.125, 0.10, 0.085 }, field = { 0.07, 0.06, 0.05 }, border = { 0.29, 0.24, 0.20 },
 		accent = { 0.91, 0.33, 0.16 }, gold = { 0.95, 0.76, 0.31 }, text = { 0.93, 0.90, 0.87 }, muted = { 0.66, 0.61, 0.56 },
 		on = { 0.35, 1, 0.48 }, hot = { 0.91, 0.33, 0.16 }, violet = { 0.69, 0.32, 0.87 }, deep = { 0.66, 0.13, 0.08 },
 		ink = { 0.05, 0.035, 0.035 }, danger = { 0.93, 0.18, 0.12 }, headColor = { 1, 0.93, 0.82 },
 	},
 	sauce = {
-		head = "AlfaSlabOne", title = "AlfaSlabOne", label = "BebasNeue", titleSize = 16, caps = true, edge = 2, shadow = { 0.78, 0.16, 0.12 },
+		head = "AlfaSlabOne", title = "AlfaSlabOne", label = "BebasNeue", titleSize = 16, headScale = 0.66, labelSize = 13, caps = true, edge = 2, shadow = { 0.78, 0.16, 0.12 },
 		bg = { 0.075, 0.055, 0.045 }, panel = { 0.13, 0.095, 0.075 }, field = { 0.06, 0.045, 0.035 }, border = { 0.80, 0.70, 0.52 },
 		accent = { 0.86, 0.20, 0.14 }, gold = { 0.93, 0.70, 0.20 }, text = { 0.95, 0.90, 0.79 }, muted = { 0.72, 0.62, 0.48 },
 		on = { 0.40, 0.85, 0.40 }, hot = { 0.93, 0.70, 0.20 }, violet = { 0.86, 0.20, 0.14 }, deep = { 0.55, 0.10, 0.07 },
 		ink = { 0.945, 0.89, 0.77 }, inkText = { 0.10, 0.07, 0.06 }, danger = { 0.86, 0.20, 0.14 }, headColor = { 0.95, 0.89, 0.77 },
 	},
 	arcade = {
-		head = "Teko", title = "Teko", label = "Teko", titleSize = 24, neon = true,
+		head = "Teko", title = "Teko", label = "Teko", titleSize = 24, headScale = 1.2, labelSize = 16, neon = true,
 		bg = { 0.055, 0.05, 0.13 }, panel = { 0.085, 0.075, 0.175 }, field = { 0.04, 0.035, 0.10 }, border = { 0.25, 0.23, 0.48 },
 		accent = { 1, 0.48, 0.10 }, gold = { 1, 0.62, 0.18 }, text = { 0.95, 0.94, 1 }, muted = { 0.68, 0.66, 0.86 },
 		on = { 0.30, 0.85, 1 }, hot = { 1, 0.27, 0.62 }, violet = { 0.32, 0.47, 1 }, deep = { 0.62, 0.14, 0.42 },
 		ink = { 0.12, 0.04, 0.22 }, danger = { 1, 0.27, 0.62 }, headColor = { 1, 0.82, 0.38 }, glow = { 1, 0.27, 0.62 },
 	},
 	hud = {
-		head = "ShareTechMono", title = "ShareTechMono", label = "ShareTechMono", body = "ShareTechMono", titleSize = 15, caps = true, corners = true,
+		head = "ShareTechMono", title = "ShareTechMono", label = "ShareTechMono", body = "ShareTechMono", titleSize = 15, headScale = 0.72, labelSize = 12, caps = true, corners = true,
 		bg = { 0.043, 0.039, 0.027 }, panel = { 0.062, 0.054, 0.032 }, field = { 0.025, 0.022, 0.012 }, border = { 0.42, 0.29, 0 },
 		accent = { 1, 0.69, 0 }, gold = { 1, 0.79, 0.29 }, text = { 1, 0.80, 0.42 }, muted = { 0.70, 0.52, 0.16 },
 		on = { 1, 0.69, 0 }, hot = { 1, 0.23, 0.19 }, violet = { 1, 0.69, 0 }, deep = { 0.50, 0.33, 0 },
 		ink = { 0.03, 0.027, 0.018 }, danger = { 1, 0.23, 0.19 }, headColor = { 1, 0.80, 0.42 }, prefix = "> ",
 	},
 	forged = {
-		head = "CinzelDecorative", title = "CinzelDecorative", label = "CinzelDecorative", titleSize = 16, edge = 2, trim = true,
+		head = "CinzelDecorative", title = "CinzelDecorative", label = "CinzelDecorative", titleSize = 16, headScale = 0.78, labelSize = 10, edge = 2, trim = true,
 		bg = { 0.067, 0.055, 0.047 }, panel = { 0.114, 0.098, 0.082 }, field = { 0.055, 0.047, 0.04 }, border = { 0.43, 0.38, 0.32 },
 		accent = { 0.62, 0.15, 0.09 }, gold = { 0.91, 0.78, 0.43 }, text = { 0.87, 0.80, 0.66 }, muted = { 0.66, 0.59, 0.46 },
 		on = { 0.55, 0.85, 0.40 }, hot = { 0.79, 0.64, 0.29 }, violet = { 0.79, 0.64, 0.29 }, deep = { 0.35, 0.07, 0.05 },
 		ink = { 0.35, 0.07, 0.05 }, danger = { 0.85, 0.22, 0.14 }, headColor = { 0.91, 0.78, 0.43 },
 	},
 	veil = {
-		head = "Fonts\\MORPHEUS.TTF", title = "Fonts\\MORPHEUS.TTF", titleSize = 21, veil = true,
+		head = "Fonts\\MORPHEUS.TTF", title = "Fonts\\MORPHEUS.TTF", titleSize = 21, headScale = 0.9, veil = true,
 		bg = { 0.03, 0.025, 0.035 }, panel = { 0.06, 0.05, 0.06 }, field = { 0.02, 0.018, 0.025 }, border = { 0.55, 0.45, 0.26 },
 		accent = { 0.85, 0.66, 0.30 }, gold = { 1, 0.84, 0.48 }, text = { 0.94, 0.91, 0.85 }, muted = { 0.76, 0.71, 0.62 },
 		on = { 0.55, 0.85, 0.45 }, hot = { 1, 0.84, 0.48 }, violet = { 0.85, 0.66, 0.30 }, deep = { 0.45, 0.33, 0.12 },
 		ink = { 0, 0, 0 }, inkAlpha = 0.55, danger = { 0.95, 0.35, 0.25 }, headColor = { 1, 0.84, 0.48 },
 	},
 	classic = {
-		head = "Fonts\\FRIZQT__.TTF", title = "Fonts\\FRIZQT__.TTF", titleSize = 15, classic = true,
+		head = "Fonts\\FRIZQT__.TTF", title = "Fonts\\FRIZQT__.TTF", titleSize = 15, headScale = 0.8, classic = true,
 		bg = { 0, 0, 0 }, panel = { 0.06, 0.06, 0.08 }, field = { 0, 0, 0 }, border = { 0.6, 0.6, 0.6 },
 		accent = { 1, 0.82, 0 }, gold = { 1, 0.82, 0 }, text = { 1, 1, 1 }, muted = { 0.75, 0.75, 0.75 },
 		on = { 0.12, 1, 0 }, hot = { 1, 0.82, 0 }, violet = { 1, 0.82, 0 }, deep = { 0.5, 0.05, 0.02 },
@@ -219,7 +219,7 @@ function look.button(parent, text, w, h, primary)
 	b:SetBackdropColor(base[1], base[2], base[3], primary and 0.92 or 0.9)
 	b:SetBackdropBorderColor(edge[1], edge[2], edge[3], 1)
 	b.label = b:CreateFontString(nil, "OVERLAY")
-	look.setFont(b.label, s.label and "label" or "body", s.label and 13 or 11)
+	look.setFont(b.label, s.label and "label" or "body", s.label and (s.labelSize or 13) or 11)
 	b.label:SetPoint("CENTER", 0, 0)
 	local tc = primary and (s.inkText or { 1, 1, 1 }) or s.text
 	if primary and look.key() == "hud" then tc = { 0.05, 0.04, 0.02 } end
