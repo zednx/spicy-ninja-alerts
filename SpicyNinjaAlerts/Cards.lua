@@ -157,7 +157,7 @@ local function buildCallout()
 	f.icon:SetPoint("RIGHT", f.head, "LEFT", -10, 0)
 	f.sub = f:CreateFontString(nil, "OVERLAY")
 	f.sub:SetPoint("TOP", f.head, "BOTTOM", -20, -6)
-	f.sub:SetWidth(560)
+	f.sub:SetWidth(500)
 	f:Hide()
 	f:SetScript("OnUpdate", function(self, elapsed)
 		self.t = self.t + elapsed
