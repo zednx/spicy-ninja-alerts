@@ -253,7 +253,7 @@ local lastReply = 0
 function sync.receive(prefix, msg, channel, sender)
 	if prefix ~= ns.PREFIX then return end
 	if not (U.str(msg) and U.str(sender)) or #msg > 255 then return end
-	if not cfg().enabled then return end
+	if not ns.loaded or not cfg().enabled then return end
 	local f = { strsplit("\t", msg) }
 	if f[1] ~= "N" then return end
 	local senderGUID = f[#f]

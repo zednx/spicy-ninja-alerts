@@ -692,7 +692,7 @@ function builders.look(p)
 	local sub = text(p, "body", 11, s.muted)
 	sub:SetPoint("TOPLEFT", 0, -28)
 	sub:SetText("The same looks as Spicy Kill Streaks. Pick one, then Try it.")
-	local TW, TH = 284, 62
+	local TW, TH = 336, 62
 	for i, key in ipairs(ns.look.ORDER) do
 		local st = ns.look.STYLES[key == "match" and (ns.look.fromSKS() or "original") or key]
 		local tile = CreateFrame("Button", nil, p, "BackdropTemplate")

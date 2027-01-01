@@ -166,29 +166,26 @@ elseif screen == "tooltip" then
 	chat:SetPoint("BOTTOMLEFT", 30, 110)
 	local filter = FAKE.filters.CHAT_MSG_CHANNEL
 	local said = {
-		{ "[2. Trade] [Nice Person]: LFM Deadmines, need healer", "Nice Person", "Player-1-0AAA" },
-		{ "[2. Trade] [Sly Fingerson]: LF group Deadmines, rogue dps, will pump", "Sly Fingerson", "Player-1-00AA" },
-		{ "[2. Trade] [Brisk Ember]: WTS Copper Ore", "Brisk Ember", "Player-1-0AAB" },
+		{ "[2. Trade] [Nice Person]: ", "LFM Deadmines, need healer", "Nice Person", "Player-1-0AAA" },
+		{ "[2. Trade] [Sly Fingerson]: ", "LF group Deadmines, rogue dps, will pump", "Sly Fingerson", "Player-1-00AA" },
+		{ "[2. Trade] [Brisk Ember]: ", "WTS Copper Ore", "Brisk Ember", "Player-1-0AAB" },
 	}
-	local cy = -8
+	local prev
+	local function line(textOut, r, g, b)
+		local fs = chat:CreateFontString(nil, "OVERLAY")
+		fs:SetFont("Fonts\\ARIALN.TTF", 14, "")
+		fs:SetTextColor(r or 1, g or 1, b or 1)
+		if prev then fs:SetPoint("TOPLEFT", prev, "BOTTOMLEFT", 0, -3) else fs:SetPoint("TOPLEFT", 8, -8) end
+		fs:SetWidth(450)
+		fs:SetJustifyH("LEFT")
+		fs:SetText(textOut)
+		prev = fs
+	end
 	for i, s in ipairs(said) do
-		local _, tagged = filter(nil, "CHAT_MSG_CHANNEL", s[1], s[2], "", "", "", "", 0, 0, "", 0, 100 + i, s[3])
-		local fs = chat:CreateFontString(nil, "OVERLAY")
-		fs:SetFont("Fonts\\ARIALN.TTF", 14, "")
-		fs:SetTextColor(1, 0.75, 0.75)
-		fs:SetPoint("TOPLEFT", 8, cy)
-		fs:SetWidth(450)
-		fs:SetJustifyH("LEFT")
-		fs:SetText(tagged or s[1])
-		cy = cy - 20
+		-- (the game's filter changes the message; the channel and name stay in front of it)
+		local _, tagged = filter(nil, "CHAT_MSG_CHANNEL", s[2], s[3], "", "", "", "", 0, 0, "", 0, 100 + i, s[4])
+		line(s[1] .. (tagged or s[2]), 1, 0.75, 0.75)
 	end
-	for _, l in ipairs({ ns.CHAT_TAG .. "|cffff3322NEARBY:|r " .. ns.list.summary(info) }) do
-		local fs = chat:CreateFontString(nil, "OVERLAY")
-		fs:SetFont("Fonts\\ARIALN.TTF", 14, "")
-		fs:SetPoint("TOPLEFT", 8, cy)
-		fs:SetWidth(450)
-		fs:SetJustifyH("LEFT")
-		fs:SetText(l)
-	end
+	line(ns.CHAT_TAG .. "|cffff3322NEARBY:|r " .. ns.list.summary(info))
 end
 dump(out)

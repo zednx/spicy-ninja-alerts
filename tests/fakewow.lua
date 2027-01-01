@@ -16,7 +16,8 @@ local objectCount = 0
 local function textWidth(self)
   local text = tostring(self.__text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|T.-|t", "WW")
   local size = self.__fontSize or 12
-  local factor = tostring(self.__font or ""):lower():find("bangers") and 0.42 or 0.55
+  local f = tostring(self.__font or ""):lower()
+  local factor = f:find("bangers") and 0.42 or (f:find("bebas") or f:find("teko")) and 0.36 or 0.55
   return #text * size * factor
 end
 -- (preview) a frame's size from its anchors when it has none of its own: two points across

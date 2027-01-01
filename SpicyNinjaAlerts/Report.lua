@@ -182,10 +182,12 @@ local function build()
 		f.chips[#f.chips + 1] = chip
 	end
 
+	-- the dialog grows to fit the chips
+	f:SetHeight(-cy + 24 + 86)
 	f.share = f:CreateFontString(nil, "OVERLAY")
 	ns.look.setFont(f.share, "body", 11)
 	f.share:SetTextColor(s.muted[1], s.muted[2], s.muted[3])
-	f.share:SetPoint("BOTTOMLEFT", x, 48)
+	f.share:SetPoint("TOPLEFT", x, cy - 34)
 	f.share:SetPoint("RIGHT", -20, 0)
 	f.share:SetJustifyH("LEFT")
 
@@ -216,6 +218,10 @@ local function onInsertLink(text)
 	if not dialog or not dialog:IsShown() or not U.str(text) then return end
 	local id = U.itemIDFromLink(text)
 	if not id then return end
+	-- (both hooks can fire for one shift-click)
+	local top = state.items and state.items[1]
+	if top and top.itemID == id and state.insertedAt and GetTime() - state.insertedAt < 0.5 then return end
+	state.insertedAt = GetTime()
 	table.insert(state.items, 1, { itemID = id })
 	state.itemIndex = 1
 	showItem()
