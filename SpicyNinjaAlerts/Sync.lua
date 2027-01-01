@@ -1,5 +1,5 @@
 -- Spicy Ninja Alerts: sharing ninja lists with the guild and with friends, the way Spicy Kill
--- Streaks shares its KOS list (the same rules: guild on by default, friends off; nothing sent while
+-- Streaks shares its KOS list (the same rules: guild and friends on by default; nothing sent while
 -- a switch is off, nothing from battlegrounds; everything received is checked and capped).
 --
 -- Each player shares only their own marks. A report always arrives from the player who made it, so

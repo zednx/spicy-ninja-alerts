@@ -651,7 +651,7 @@ function builders.sharing(p)
 	local widgets = {}
 	local opts = {
 		{ "Share with my guild", "shareGuild", "On by default. Your marks go to guildmates who run it." },
-		{ "Share with my friends", "shareFriends", "Off by default. Friends (and Battle.net friends on your realm) who run it swap lists with you by whisper." },
+		{ "Share with my friends", "shareFriends", "On by default. Friends (and Battle.net friends on your realm) who run it swap lists with you by whisper." },
 		{ "Alert me for ninjas others reported", "useShared", "Off: their reports still show on tooltips and the list, but only your own marks set off alerts." },
 		{ "Tell me when a guildmate DENIES a ninja", "denyFeed" },
 	}

@@ -14,7 +14,7 @@ A WoW Forever addon from the Spicy family (with [Spicy Kill Streaks](https://git
 - **Ninja sense**: someone who leaves within three minutes of taking an item gets a "Did they just ninja?" card with the item filled in.
 - **Chat**: a listed player's lines get `[NINJA]` in front.
 - **The Group Finder**: ninjas among your applicants, and listings led by one, are marked in red with the reason on their tooltip.
-- **Sharing** the way SKS shares its KOS list: with your guild (on by default) and with friends who run it (off by default). Everyone shares only their own marks, so every report carries the name of the player who made it. Not a ninja hides other people's reports of someone from you.
+- **Sharing** the way SKS shares its KOS list: with your guild and with friends who run it (both on by default). Everyone shares only their own marks, so every report carries the name of the player who made it. Not a ninja hides other people's reports of someone from you.
 - **Looks**: Match Spicy Kill Streaks (the default), Classic WoW, and SKS's six Modern styles.
 
 ## Screenshots
@@ -39,6 +39,10 @@ Drawn outside the game with the preview tool (in-game ones to come).
 - "Nearby" only covers who the client shows you: nameplates (friendly nameplates are off in WoW by default), your target, mouseover and your group's targets.
 - Sharing pauses in battlegrounds, where WoW locks addon messages. Inside dungeons it's untested on WoW Forever.
 - The Group Finder hooks, loot lines and right-click menus come from Blizzard's retail UI; `/sna probe` says which ones this client has.
+
+## Install
+
+Download `SpicyNinjaAlerts-vX.Y.Z.zip` from [Releases](https://github.com/zednx/spicy-ninja-alerts/releases) (or CurseForge, once it's listed), extract it into `World of Warcraft/_forever_/Interface/AddOns/`, then restart the game.
 
 ## Commands
 

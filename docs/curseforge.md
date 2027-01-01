@@ -81,7 +81,7 @@ From the makers of **Spicy Kill Streaks**, and it wears the same looks.
 * **Ninja sense**: someone grabs an item and leaves within a few minutes? A card asks *Did they just ninja?* with the item already filled in.
 
 ### Share the list
-* **With your guild** (on by default) and **with friends** who run it (off until you switch it on).
+* **With your guild and your friends** who run it, both on by default.
 * **Every report has a name on it**: everyone shares only their own marks, so you always know who said it.
 * **Not a ninja** hides other people's reports of someone you trust.
 
@@ -114,7 +114,7 @@ From the makers of **Spicy Kill Streaks**, and it wears the same looks.
 
 ## Privacy
 
-Sharing with your guild is on by default; switch it off under **Sharing** and nothing leaves your game. Sharing with friends is off until you switch it on. Lists travel as hidden addon messages, so players without the addon see nothing, and nothing is sent from battlegrounds.
+Sharing with your guild and your friends is on by default; switch both off under **Sharing** and nothing leaves your game. Lists travel as hidden addon messages, so players without the addon see nothing, and nothing is sent from battlegrounds.
 
 ## Credits
 

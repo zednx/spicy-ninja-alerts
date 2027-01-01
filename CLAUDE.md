@@ -21,7 +21,7 @@ A WoW Forever addon (interface 16001) in the Spicy suite: marks loot ninjas, sha
 
 ## Rules
 
-- No sends while a sharing switch is off; friends sharing off by default; nothing sent in battlegrounds.
+- No sends while a sharing switch is off; guild and friends sharing on by default; nothing sent in battlegrounds.
 - Everything received goes through `U.safe` / range checks; whispers only from friends; reports stored per sender GUID; nobody relays others' reports.
 - Chat posts only from clicks or key presses.
 - Never mention arenas (WoW Forever has none).

@@ -51,7 +51,7 @@ IsInRaid = function() return false end
 step("ADDON_LOADED", function()
   env.fire("ADDON_LOADED", "SpicyNinjaAlerts")
   assert(ns.loaded and ns.cfg(), "not loaded")
-  assert(ns.cfg().shareGuild == true and ns.cfg().shareFriends == false, "sharing defaults")
+  assert(ns.cfg().shareGuild == true and ns.cfg().shareFriends == true, "sharing defaults")
   assert(ns.cfg().alerts.group.callout and ns.cfg().alerts.group.sound == "alarm", "dramatic by default")
 end)
 step("PLAYER_ENTERING_WORLD and the hello", function()

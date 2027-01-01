@@ -165,7 +165,7 @@ ns.DEFAULTS = {
 	lines = "dramatic",     -- the chat lines' wording: dramatic or plain
 	-- sharing
 	shareGuild = true,
-	shareFriends = false,
+	shareFriends = true,
 	useShared = true,       -- guildmates' and friends' ninjas count for alerts (tooltips always show them)
 	denyFeed = true,        -- "Cora DENIED a ninja" lines from the guild
 	-- where things are
