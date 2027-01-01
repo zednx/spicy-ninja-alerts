@@ -27,6 +27,12 @@ local HEADLINES = {
 	invited = "YOU INVITED A NINJA",
 }
 HEADLINES.denied = "LOOT SAVED"
+-- (Classic WoW: the game writes titles in sentence case)
+local CLASSIC_HEADLINES = {
+	group = "Ninja in your group", invite = "A ninja wants in", applicant = "Ninja in the queue", nearby = "Ninja spotted",
+	whisper = "A ninja whispers", denied = "Loot saved", sense = "Did they just ninja?", invited = "You invited a ninja",
+}
+local RAID_SKULL = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_8"
 -- The callout's big line (shorter, louder)
 local CALLOUTS = {
 	group = "NINJA IN THE GROUP!", invite = "A NINJA WANTS IN!", applicant = "NINJA IN THE QUEUE!",
@@ -207,11 +213,21 @@ function cards.showCallout(kind, info, ctx)
 	-- the stroke in the look's ink (Hot sauce: cream, with dark letters); the glow in its red
 	local ink = s.ink
 	f.brush:SetVertexColor(ink[1], ink[2], ink[3], s.inkAlpha or 0.92)
+	-- (Classic WoW: the raid warning's look: no brush, thick outlined lettering, a skull each side)
+	f.brush:SetShown(not s.classic)
+	f.icon:SetTexture(s.classic and RAID_SKULL or ns.ICON)
+	f.icon:SetSize(s.classic and 40 or 62, s.classic and 40 or 62)
+	f.icon2 = f.icon2 or f:CreateTexture(nil, "ARTWORK", nil, 3)
+	f.icon2:SetTexture(RAID_SKULL)
+	f.icon2:SetSize(40, 40)
+	f.icon2:ClearAllPoints()
+	f.icon2:SetPoint("LEFT", f.head, "RIGHT", 10, 0)
 	f.glow:SetVertexColor(danger[1], danger[2], danger[3], s.classic and 0.25 or 0.38)
 	f.slash:SetVertexColor(1, 0.95, 0.9, 1)
-	ns.look.setFont(f.head, "head", math.floor(50 * (s.headScale or 1)), (s.veil or s.inkText) and "" or "OUTLINE")
+	ns.look.setFont(f.head, "head", math.floor(50 * (s.headScale or 1)), s.classic and "THICKOUTLINE" or ((s.veil or s.inkText) and "" or "OUTLINE"))
 	local hc = kind == "denied" and danger or (s.inkText or s.headColor)
 	if kind ~= "denied" and not s.inkText then hc = danger end
+	if s.classic then hc = { 1, 0.28, 0 } end
 	f.head:SetTextColor(hc[1], hc[2], hc[3])
 	f.head:SetShadowOffset(2, -2)
 	f.head:SetShadowColor(0, 0, 0, s.inkText and 0 or 0.9)
@@ -241,6 +257,7 @@ function cards.showCallout(kind, info, ctx)
 	f.stamp:SetShown(f.denied)
 	if f.denied then f.stamp:SetVertexColor(danger[1], danger[2], danger[3], 1) f.stamp:SetRotation(-0.2) end
 	f.icon:SetShown(not f.denied)
+	f.icon2:SetShown(s.classic and not f.denied)
 	f.hold = (kind == "nearby" or kind == "whisper") and 2.2 or 3
 	f.t = 0
 	f:SetAlpha(1)
@@ -331,7 +348,13 @@ local function step(card, elapsed)
 	card:SetPoint("TOPRIGHT", holder, "TOPRIGHT", x, card.y)
 	if not card.leaving then card:SetAlpha(math.min(1, card.t / 0.18)) end
 	-- the shuriken flies in spinning and sticks
-	if card.star then
+	if card.star and card.classicStar then
+		-- (Classic: the skull marker pops on, as a raid icon would)
+		local st = math.max(0, card.t - 0.25)
+		local sc = st < 0.12 and (0.4 + 1.0 * (st / 0.12)) or (st < 0.2 and (1.4 - 0.4 * ((st - 0.12) / 0.08)) or 1)
+		card.star:SetSize(22 * sc, 22 * sc)
+		card.star:SetAlpha(card.t < 0.25 and 0 or 1)
+	elseif card.star then
 		local st = math.max(0, card.t - 0.25)
 		local sf = math.min(1, st / 0.22)
 		card.star:ClearAllPoints()
@@ -350,7 +373,7 @@ local function step(card, elapsed)
 	if not card.leaving then
 		local over = card.IsMouseOver and card:IsMouseOver()
 		if not over then card.left = card.left - elapsed end
-		if card.bar then card.bar:SetWidth(math.max(1, (W - 8) * math.max(0, card.left) / card.life)) end
+		if card.bar then card.bar:SetWidth(math.max(1, (card.barMax or (W - 8)) * math.max(0, card.left) / card.life)) end
 		if card.left <= 0 then cards.remove(card, true) end
 	else
 		card.leaveT = card.leaveT + elapsed
@@ -413,15 +436,32 @@ function cards.card(kind, info, ctx)
 	card:SetWidth(W)
 	card:EnableMouse(true)
 	card:SetFrameStrata("HIGH")
-	ns.look.paint(card, { edge = kind == "denied" and danger or nil })
+	ns.look.paint(card, { edge = (kind == "denied" and not s.classic) and danger or nil })
 	card.kind, card.key, card.info = kind, info.key, info
-	-- the stripe
+	if s.classic then
+		cards.classicFace(card, kind, info)
+	else
+		cards.modernFace(card, kind, info)
+	end
+	local x = card.textX
+	local title = font(card, "title", s.classic and 14 or (s.titleSize or 18), card.titleColor[1], card.titleColor[2], card.titleColor[3])
+	title:SetPoint("TOPLEFT", x, -PAD)
+	title:SetPoint("RIGHT", -28, 0)
+	if s.classic then title:SetShadowOffset(1, -1) title:SetShadowColor(0, 0, 0, 1) end
+	title:SetText(s.classic and (CLASSIC_HEADLINES[kind] or "Ninja") or ((s.prefix or "") .. ns.look.upper(HEADLINES[kind] or "NINJA")))
+	card.titleH = s.classic and 14 or (s.titleSize or 18)
+	return cards.fillCard(card, kind, info, ctx, title)
+end
+
+-- The Modern looks: a red stripe, the class in an ink circle, a shuriken thunking in
+function cards.modernFace(card, kind, info)
+	local s = ns.look.get()
+	local danger = s.danger
 	local stripe = card:CreateTexture(nil, "ARTWORK")
-	stripe:SetPoint("TOPLEFT", s.classic and 5 or 1, s.classic and -5 or -1)
-	stripe:SetPoint("BOTTOMLEFT", s.classic and 5 or 1, s.classic and 5 or 1)
+	stripe:SetPoint("TOPLEFT", 1, -1)
+	stripe:SetPoint("BOTTOMLEFT", 1, 1)
 	stripe:SetWidth(3)
 	stripe:SetColorTexture(danger[1], danger[2], danger[3], 1)
-	-- the ink circle, the player's class inside it
 	card.ring = card:CreateTexture(nil, "ARTWORK", nil, 1)
 	card.ring:SetTexture(ART .. "Enso")
 	card.ring:SetSize(76, 76)
@@ -446,13 +486,62 @@ function cards.card(kind, info, ctx)
 		card.star:SetSize(30, 30)
 		card.star:SetPoint("CENTER", card.ring, "TOPRIGHT", -8, -6)
 	end
-	-- the text
-	local x = PAD + 84
-	local title = font(card, "title", s.titleSize or 18, danger[1], danger[2], danger[3], s.classic and "" or "")
-	title:SetPoint("TOPLEFT", x, -PAD)
-	title:SetPoint("RIGHT", -28, 0)
-	title:SetText((s.prefix or "") .. ns.look.upper(HEADLINES[kind] or "NINJA"))
-	local name = font(card, "body", 15, 1, 1, 1)
+	-- the timer: a thin line in the red
+	card.bar = card:CreateTexture(nil, "ARTWORK", nil, 2)
+	card.bar:SetPoint("BOTTOMLEFT", 4, 1)
+	card.bar:SetHeight(2)
+	card.bar:SetColorTexture(danger[1], danger[2], danger[3], 0.85)
+	card.barMax = W - 8
+	card.textX, card.titleColor, card.portraitH = PAD + 84, danger, 78
+end
+
+-- Classic WoW: a tooltip, a gold title, the class icon in a slot's grey edge, the skull raid
+-- marker popping onto it, and WoW's own status bar for the timer
+function cards.classicFace(card, kind, info)
+	local slot = CreateFrame("Frame", nil, card, "BackdropTemplate")
+	slot:SetSize(46, 46)
+	slot:SetPoint("TOPLEFT", PAD, -PAD)
+	slot:SetBackdrop({ edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+	slot:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
+	local portrait = slot:CreateTexture(nil, "ARTWORK")
+	portrait:SetPoint("TOPLEFT", 4, -4)
+	portrait:SetPoint("BOTTOMRIGHT", -4, 4)
+	portrait:SetTexture(classIcon(info.class) or ns.ICON)
+	portrait:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+	card.ring = slot
+	if kind ~= "sense" then
+		card.star = card:CreateTexture(nil, "OVERLAY", nil, 3)
+		card.star:SetTexture(RAID_SKULL)
+		card.star:SetSize(22, 22)
+		card.star:SetPoint("CENTER", slot, "TOPRIGHT", -4, -4)
+		card.classicStar = true
+	end
+	-- the timer: a Blizzard status bar in a dark track with a grey edge
+	card.barMax = W - PAD * 2
+	local edge = card:CreateTexture(nil, "BORDER")
+	edge:SetPoint("BOTTOMLEFT", PAD - 1, 8)
+	edge:SetSize(card.barMax + 2, 8)
+	edge:SetColorTexture(0.4, 0.4, 0.4, 1)
+	local track = card:CreateTexture(nil, "BORDER", nil, 1)
+	track:SetPoint("BOTTOMLEFT", PAD, 9)
+	track:SetSize(card.barMax, 6)
+	track:SetColorTexture(0, 0, 0, 1)
+	card.bar = card:CreateTexture(nil, "ARTWORK")
+	card.bar:SetTexture("Interface\\TargetingFrame\\UI-StatusBar")
+	card.bar:SetVertexColor(0.85, 0.12, 0.06)
+	card.bar:SetPoint("BOTTOMLEFT", PAD, 9)
+	card.bar:SetHeight(6)
+	card.bar:SetWidth(card.barMax)
+	card.textX, card.titleColor, card.portraitH = PAD + 58, { 1, 0.82, 0 }, 52
+	card.classicBottom = 14
+end
+
+-- The name, the lines, the stamp, the buttons and the size: the same in every look
+function cards.fillCard(card, kind, info, ctx, title)
+	local s = ns.look.get()
+	local danger = s.danger
+	local x = card.textX
+	local name = font(card, "body", s.classic and 13 or 15, 1, 1, 1)
 	name:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
 	name:SetText(U.colorName(info.name, info.class) .. (kind ~= "denied" and info.count and info.count > 1 and ("  |cffffd100x" .. info.count .. " reports|r") or ""))
 	local e = info.best or {}
@@ -472,10 +561,12 @@ function cards.card(kind, info, ctx)
 	if e.when and kind ~= "sense" and kind ~= "denied" then where[#where + 1] = U.ago(e.when) end
 	if #where > 0 then lines[#lines + 1] = "|cffb8aea4" .. table.concat(where, "  -  ") .. "|r" end
 	local body = font(card, "body", 12, s.text[1], s.text[2], s.text[3])
+	if s.classic then body:SetTextColor(1, 1, 1) end
 	body:SetPoint("TOPLEFT", name, "BOTTOMLEFT", 0, -5)
 	body:SetWidth(W - x - PAD)
 	body:SetText(table.concat(lines, "\n"))
 	local by = font(card, "body", 11, s.muted[1], s.muted[2], s.muted[3])
+	if s.classic then by:SetTextColor(0.5, 0.5, 0.5) end
 	by:SetPoint("TOPLEFT", body, "BOTTOMLEFT", 0, -5)
 	by:SetWidth(W - x - PAD)
 	if kind ~= "sense" then
@@ -501,7 +592,7 @@ function cards.card(kind, info, ctx)
 	card.buttons = {}
 	for _, b in ipairs(buttons) do
 		local btn = ns.look.button(card, b.label, b.primary and 96 or 88, 22, b.primary)
-		btn:SetPoint("BOTTOMLEFT", bx, PAD)
+		btn:SetPoint("BOTTOMLEFT", bx, PAD + (card.classicBottom or 0))
 		btn:SetScript("OnClick", b.fn)
 		bx = bx + btn:GetWidth() + 6
 		card.buttons[#card.buttons + 1] = btn
@@ -516,14 +607,9 @@ function cards.card(kind, info, ctx)
 	close.text:SetText("x")
 	close:SetScript("OnClick", function() cards.remove(card) end)
 	card.close = close
-	-- the timer bar
-	card.bar = card:CreateTexture(nil, "ARTWORK", nil, 2)
-	card.bar:SetPoint("BOTTOMLEFT", 4, s.classic and 5 or 1)
-	card.bar:SetHeight(2)
-	card.bar:SetColorTexture(danger[1], danger[2], danger[3], 0.85)
 	-- the height: the text's, with room for the buttons
-	local textH = 14 + (s.titleSize or 18) + 4 + 17 + 5 + (body:GetStringHeight() or 14) + 5 + (by:GetStringHeight() or 12)
-	local h = math.max(PAD + 78, textH) + (#buttons > 0 and (22 + PAD + 8) or PAD)
+	local textH = 14 + card.titleH + 4 + 17 + 5 + (body:GetStringHeight() or 14) + 5 + (by:GetStringHeight() or 12)
+	local h = math.max(PAD + card.portraitH, textH) + (#buttons > 0 and (22 + PAD + 8) or PAD) + (card.classicBottom or 0)
 	card:SetHeight(math.floor(h + 0.5))
 	card.life = LIFETIME[kind] or 30
 	card.left = card.life

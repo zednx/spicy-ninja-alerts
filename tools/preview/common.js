@@ -341,7 +341,10 @@ function layout() {
     if (/interface\/icons\//.test(p) && !/classicon_/.test(p)) { el.style.background = 'linear-gradient(135deg,#f3b24a 0%,#b5561c 45%,#3b1a0c 100%)';
       el.style.border = '1px solid #000'; el.style.boxSizing = 'border-box'; el.style.boxShadow = 'inset 0 0 0 1px rgba(255,220,150,.35)'; return true; }
     const raid = p.match(/ui-raidtargetingicon_(\d)/);
-    if (raid) { const c = { 1: '#f3d93b', 7: '#e5332a', 8: '#eeeeee' }[raid[1]] || '#999'; el.style.background = c; el.style.borderRadius = '50%'; return true; }
+    if (raid) {
+      if (raid[1] === '8') { el.textContent = '\u2620'; el.style.color = '#f2f2f2'; el.style.textShadow = '0 0 2px #000,0 0 2px #000';
+        el.style.font = `${Math.round((el.dataset.h || 20) * 0.95)}px "Segoe UI Symbol","DejaVu Sans",sans-serif`; el.style.lineHeight = el.dataset.h + 'px'; el.style.textAlign = 'center'; return true; }
+      const c = { 1: '#f3d93b', 7: '#e5332a' }[raid[1]] || '#999'; el.style.background = c; el.style.borderRadius = '50%'; return true; }
     return false;
   }
 

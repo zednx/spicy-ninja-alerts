@@ -1,5 +1,7 @@
 # Spicy Ninja Alerts
 
+<img src="docs/logo-400.png" width="160" alt="">
+
 A WoW Forever addon from the Spicy family (with [Spicy Kill Streaks](https://github.com/zednx/spicy-kill-streaks)): it marks loot ninjas, shares the list with your guild and friends, and calls them out loudly when they turn up.
 
 ## What it does
@@ -32,7 +34,7 @@ A WoW Forever addon from the Spicy family (with [Spicy Kill Streaks](https://git
 
 - `lua5.1 tests/smoke.lua` runs the headless smoke test (a fake WoW API from SKS's test, and the real addon).
 - `node tools/preview/shot.js <screen> out.png` draws a screen outside the game (see `tools/preview/scene.lua` for the screens; `@sauce`, `@arcade`... for a look). `tools/preview/all.sh` draws them all.
-- `python3 tools/art.py` draws the textures; `python3 tools/sounds.py` synthesises the sounds (numpy and ffmpeg).
+- `python3 tools/make_logo.py` draws the logo (`docs/logo.png`, `docs/logo-400.png`) and the in-game icon; `python3 tools/art.py` draws the other textures; `python3 tools/sounds.py` synthesises the sounds (numpy and ffmpeg).
 - `.\scripts\sync-local.ps1` copies the addon into your AddOns folder (set `WOW_ADDONS_DIR` in `.env`). New files need a game restart.
 
 ## Credits
