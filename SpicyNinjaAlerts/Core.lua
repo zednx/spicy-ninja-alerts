@@ -226,6 +226,16 @@ local function initDB()
 	db.cleared = db.cleared or {} -- "not a ninja" (ours wins over what others report): key -> time
 	db.loot = db.loot or {}       -- recent loot seen
 	db.stats = db.stats or {}     -- per ninja key: { spotted, denied, last }
+	-- (0.1.0 counted test alerts too: drop them, and count the totals again from real ninjas only)
+	if not db.statsFixed then
+		for key in pairs(db.stats) do if tostring(key):find("^sample:") then db.stats[key] = nil end end
+		local marked = type(db.totals) == "table" and db.totals.marked or nil
+		db.totals = { marked = marked }
+		for _, st in pairs(db.stats) do
+			for what, n in pairs(st) do if what ~= "last" and type(n) == "number" then db.totals[what] = (db.totals[what] or 0) + n end end
+		end
+		db.statsFixed = true
+	end
 	db.totals = db.totals or { denied = 0, spotted = 0, marked = 0 }
 	db.friendsRun = db.friendsRun or {} -- friends who answered "do you run it?": key -> time
 	db.version = ns.VERSION

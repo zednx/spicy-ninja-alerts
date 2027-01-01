@@ -330,7 +330,8 @@ end
 -- Stats per ninja (spotted, denied) and in total
 -- ---------------------------------------------------------------------------------------------
 function list.bump(info, what)
-	if not info or not info.key then return end
+	-- (test alerts don't count)
+	if not info or not info.key or tostring(info.key):find("^sample:") then return end
 	local s = db().stats[info.key] or {}
 	s[what] = (s[what] or 0) + 1
 	s.last = time()

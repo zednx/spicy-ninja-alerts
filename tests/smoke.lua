@@ -264,6 +264,13 @@ step("every sound and voice line has its file and a quiet copy", function()
   end
 end)
 
+step("test alerts don't count as spotted or denied", function()
+  local before = (ns.db().totals.spotted or 0) + (ns.db().totals.denied or 0)
+  ns.cards.demo("group"); ns.cards.demo("nearby"); ns.cards.demo("denied")
+  local after = (ns.db().totals.spotted or 0) + (ns.db().totals.denied or 0)
+  assert(after == before, "demo counted: " .. before .. " -> " .. after)
+end)
+
 step("a preset leaves the voices alone", function()
   ns.cfg().alerts.group.voice = "loser"
   ns.cfg().alerts.denied.voice = "nomercy"
