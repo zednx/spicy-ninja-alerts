@@ -153,8 +153,16 @@ local function myRealm()
 	return r or ""
 end
 
--- Online friends we could whisper: { name, key }
+-- Online friends we could whisper: { name, key }. Kept for a minute (Battle.net friend events come in
+-- bursts, and going through every friend each time is what made the game stutter)
+local friendsCache, friendsAt = nil, 0
+function sync.friendsChanged() friendsCache = nil end
 function sync.onlineFriends()
+	if friendsCache and GetTime() - friendsAt < 60 then return friendsCache end
+	friendsCache, friendsAt = sync.scanFriends(), GetTime()
+	return friendsCache
+end
+function sync.scanFriends()
 	local out, seen = {}, {}
 	local function add(name)
 		local key = U.nameKey(name)
@@ -340,9 +348,19 @@ ns.on("PLAYER_ENTERING_WORLD", function(isLogin, isReload)
 	register()
 	C_Timer.After(20, function() if ns.cfg() then sync.hello(false) end end)
 end)
--- A friend came online: ask them
-ns.on("FRIENDLIST_UPDATE", function() if ns.loaded and sync.friendsOn() then sync.askFriends(false) end end)
-ns.on("BN_FRIEND_INFO_CHANGED", function() if ns.loaded and sync.friendsOn() then sync.askFriends(false) end end)
+-- A friend came online: ask them (once things go quiet: these events come in bursts of dozens)
+local friendsQueued = false
+local function friendsUpdated()
+	sync.friendsChanged()
+	if not ns.loaded or not sync.friendsOn() or friendsQueued then return end
+	friendsQueued = true
+	C_Timer.After(8, function()
+		friendsQueued = false
+		if sync.friendsOn() then ns.timed("friends scan", sync.askFriends, false) end
+	end)
+end
+ns.on("FRIENDLIST_UPDATE", friendsUpdated)
+ns.on("BN_FRIEND_INFO_CHANGED", friendsUpdated)
 
 -- The game says "No player named X is currently playing" for a friend on another realm we
 -- whispered in the last few seconds: hide that one line

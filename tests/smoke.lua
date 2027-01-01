@@ -294,8 +294,28 @@ step("the report dialog: open for a target, save", function()
   assert(ns.db().mine["Player-1-0CCC"].zone, "no place filled in")
 end)
 
+step("a pull's worth of nameplates and targets stays cheap", function()
+  local t0 = os.clock()
+  for i = 1, 3000 do
+    ns.detect.sight("nameplate" .. (i % 40 + 1))
+    ns.eventFrame:GetScript("OnEvent")(ns.eventFrame, "UNIT_TARGET", "party" .. (i % 4 + 1))
+  end
+  local ms = (os.clock() - t0) * 1000
+  assert(ms < 400, ("3000 sightings took %.0f ms"):format(ms))
+end)
+
+step("friend events in a burst scan the friends list once", function()
+  local scans = 0
+  local orig = ns.sync.scanFriends
+  ns.sync.scanFriends = function() scans = scans + 1 return orig() end
+  for i = 1, 50 do ns.eventFrame:GetScript("OnEvent")(ns.eventFrame, "BN_FRIEND_INFO_CHANGED") end
+  env.runTimers()
+  ns.sync.scanFriends = orig
+  assert(scans <= 1, "scanned " .. scans .. " times")
+end)
+
 step("slash commands", function()
-  for _, cmd in ipairs({ "", "help", "check Sly Fingerson", "remove nobody", "test denied", "callout", "sync", "probe", "debug", "list", "loot", "mark" }) do
+  for _, cmd in ipairs({ "", "help", "check Sly Fingerson", "remove nobody", "test denied", "callout", "sync", "probe", "perf", "debug", "list", "loot", "mark" }) do
     ns.slash(cmd)
   end
 end)

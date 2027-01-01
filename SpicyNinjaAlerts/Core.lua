@@ -3,7 +3,7 @@
 -- ns.detect, ns.cards, ns.report, ns.look, ns.ui).
 local ADDON, ns = ...
 
-ns.VERSION = "0.1.0"
+ns.VERSION = "0.1.1"
 ns.PREFIX = "SpicyNinja" -- addon message prefix (16 characters at most)
 ns.MEDIA = "Interface\\AddOns\\SpicyNinjaAlerts\\Media\\"
 ns.ICON = ns.MEDIA .. "Art\\Icon"
@@ -279,12 +279,52 @@ function ns.on(event, fn)
 	end
 	table.insert(handlers[event], fn)
 end
+-- Each event's handlers are timed: /sna perf lists the slowest, and anything over 8 ms goes to the debug log
+ns.perf = { worst = {}, count = {}, total = {} }
+local clock = type(debugprofilestop) == "function" and debugprofilestop or nil
 frame:SetScript("OnEvent", function(_, event, ...)
-	for _, fn in ipairs(handlers[event] or {}) do
-		local ok, err = pcall(fn, ...)
+	local list = handlers[event]
+	if not list then return end
+	local t0 = clock and clock()
+	for i = 1, #list do
+		local ok, err = pcall(list[i], ...)
 		if not ok then ns.debug("error in", event, err) end
 	end
+	if t0 then
+		local ms = clock() - t0
+		local p = ns.perf
+		p.count[event] = (p.count[event] or 0) + 1
+		p.total[event] = (p.total[event] or 0) + ms
+		if ms > (p.worst[event] or 0) then p.worst[event] = ms end
+		if ms > 8 then ns.debug(("slow: %s took %.1f ms"):format(event, ms)) end
+	end
 end)
+-- Times a piece of work that isn't an event (timers, scans): ns.timed("name", fn, ...)
+function ns.timed(name, fn, ...)
+	local t0 = clock and clock()
+	local ok, err = pcall(fn, ...)
+	if not ok then ns.debug("error in", name, err) end
+	if t0 then
+		local ms = clock() - t0
+		local p = ns.perf
+		p.count[name] = (p.count[name] or 0) + 1
+		p.total[name] = (p.total[name] or 0) + ms
+		if ms > (p.worst[name] or 0) then p.worst[name] = ms end
+		if ms > 8 then ns.debug(("slow: %s took %.1f ms"):format(name, ms)) end
+	end
+end
+function ns.perfReport()
+	local rows = {}
+	for name, worst in pairs(ns.perf.worst) do rows[#rows + 1] = { name = name, worst = worst } end
+	table.sort(rows, function(a, b) return a.worst > b.worst end)
+	if #rows == 0 then ns.chat("Nothing timed yet.") return end
+	ns.chat("Slowest this session (worst, average, times):")
+	for i = 1, math.min(8, #rows) do
+		local r = rows[i]
+		local n = ns.perf.count[r.name] or 1
+		ns.chat(("  %s: %.1f ms, %.2f ms, %d"):format(r.name, r.worst, (ns.perf.total[r.name] or 0) / n, n))
+	end
+end
 
 -- Other files add to this list to run once the saved variables are loaded
 ns.onLoad = {}
@@ -422,6 +462,7 @@ ns.HELP = {
 	"|cffffd100/sna callout|r post the last ninja callout to your group",
 	"|cffffd100/sna sync|r ask your guild and friends for their lists again",
 	"|cffffd100/sna probe|r check which of the game's hooks this client offers",
+	"|cffffd100/sna perf|r what took longest this session (for stutter reports)",
 	"|cffffd100/sna debug|r the debug log",
 }
 function ns.slash(msg)
@@ -450,6 +491,8 @@ function ns.slash(msg)
 	elseif cmd == "sync" then
 		if ns.sync then ns.sync.hello(true) end
 		ns.chat("Asked your guild and friends for their ninja lists.")
+	elseif cmd == "perf" then
+		ns.perfReport()
 	elseif cmd == "probe" then
 		if ns.detect then for _, line in ipairs(ns.detect.probe()) do ns.chat(line) end end
 	elseif cmd == "debug" then

@@ -197,6 +197,16 @@ local function buildCallout()
 	return f
 end
 
+-- Builds the callout ahead of time (after login), so the first alert only has to show it
+function cards.prepare()
+	if not callout then ns.timed("callout build", function() callout = buildCallout() end) end
+end
+ns.on("PLAYER_ENTERING_WORLD", function(isLogin, isReload)
+	if not (isLogin or isReload) then return end
+	C_Timer.After(6, function() if ns.cfg() then ns.look.preload() end end)
+	C_Timer.After(9, function() if ns.cfg() then cards.prepare() end end)
+end)
+
 function cards.calloutAnchor()
 	local p = cfg().calloutPoint
 	if type(p) == "table" and p[1] then return p end

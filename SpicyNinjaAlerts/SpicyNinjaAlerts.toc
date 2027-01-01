@@ -2,7 +2,7 @@
 ## Title: Spicy Ninja Alerts
 ## Notes: Marks loot ninjas, shares the list with your guild and friends, and calls them out loudly.
 ## Author: zednx
-## Version: 0.1.0
+## Version: 0.1.1
 ## SavedVariables: SpicyNinjaAlertsDB
 ## IconTexture: Interface\AddOns\SpicyNinjaAlerts\Media\Art\Icon
 ## X-Website: https://github.com/zednx/spicy-ninja-alerts

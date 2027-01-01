@@ -248,6 +248,7 @@ GetSubZoneText = function() return "Moonbrook" end
 GetInstanceInfo = function() return "Westfall", "none" end
 GetUnitName = function(unit) return UnitName(unit) end
 UnitIsPlayer = function() return false end
+debugprofilestop = function() return os.clock() * 1000 end
 UnitClass = function() return "Rogue", "ROGUE" end
 UnitIsGroupLeader = function() return true end
 ChatFrame_AddMessageEventFilter = function(event, fn) FAKE.filters = FAKE.filters or {} FAKE.filters[event] = fn end

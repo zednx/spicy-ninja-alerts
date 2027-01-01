@@ -131,6 +131,22 @@ function look.font(role)
 	return FONTS .. name .. ".ttf"
 end
 
+-- The look's fonts, loaded a little after login, one at a time: loading a font file the first time
+-- takes a moment, and it shouldn't be the moment a ninja shows up
+function look.preload()
+	local s = look.get()
+	local fs = UIParent:CreateFontString(nil, "OVERLAY")
+	fs:Hide()
+	local roles, i = { "head", "title", "label", "body", "menu", "heading" }, 0
+	local function nextOne()
+		i = i + 1
+		if not roles[i] then return end
+		ns.timed("font preload", function() fs:SetFont(look.font(roles[i]), 14, "") fs:SetText("Ninja") end)
+		C_Timer.After(0.4, nextOne)
+	end
+	nextOne()
+end
+
 -- Set a font string's font, falling back to the game's if ours doesn't load
 function look.setFont(fs, role, size, flags)
 	local path = look.font(role)

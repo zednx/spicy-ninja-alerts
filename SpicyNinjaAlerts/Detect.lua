@@ -115,8 +115,26 @@ ns.on("PLAYER_ENTERING_WORLD", function() C_Timer.After(2, detect.roster) end)
 -- Nearby: nameplates, target, mouseover, the group's targets
 -- ---------------------------------------------------------------------------------------------
 local lastNearby = {}
+-- (the same player is looked at again at most every 20 seconds: nameplates, targets and mouseover
+-- fire constantly in a pull, and most of them aren't players at all)
+local checked, checkedCount = {}, 0
+local CHECK_EVERY = 20
 function detect.sight(unit)
-	if not enabled() or U.inPvP() then return end
+	if not enabled() then return end
+	local okP, isPlayer = pcall(UnitIsPlayer, unit)
+	if not okP or U.secret(isPlayer) or not isPlayer then return end
+	local okG, g = pcall(UnitGUID, unit)
+	if okG and U.str(g) then
+		local now = GetTime()
+		local at = checked[g]
+		if at and now - at < CHECK_EVERY then return end
+		if not at then
+			checkedCount = checkedCount + 1
+			if checkedCount > 400 then wipe(checked) checkedCount = 0 end
+		end
+		checked[g] = now
+	end
+	if U.inPvP() then return end
 	local guid, name, classFile = ns.list.unitInfo(unit)
 	if not guid and not name then return end
 	if guid == U.myGUID() then return end
@@ -134,8 +152,12 @@ end
 ns.on("NAME_PLATE_UNIT_ADDED", function(unit) if U.str(unit) then detect.sight(unit) end end)
 ns.on("PLAYER_TARGET_CHANGED", function() detect.sight("target") end)
 ns.on("UPDATE_MOUSEOVER_UNIT", function() detect.sight("mouseover") end)
+local TARGET_OF = {}
+for i = 1, 4 do TARGET_OF["party" .. i] = "party" .. i .. "target" end
+for i = 1, 40 do TARGET_OF["raid" .. i] = "raid" .. i .. "target" end
 ns.on("UNIT_TARGET", function(unit)
-	if U.str(unit) and (unit:match("^party%d$") or unit:match("^raid%d+$")) then detect.sight(unit .. "target") end
+	local t = TARGET_OF[unit]
+	if t then detect.sight(t) end
 end)
 
 -- ---------------------------------------------------------------------------------------------
