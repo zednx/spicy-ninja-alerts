@@ -17,6 +17,20 @@ A WoW Forever addon from the Spicy family (with [Spicy Kill Streaks](https://git
 - **Sharing** the way SKS shares its KOS list: with your guild (on by default) and with friends who run it (off by default). Everyone shares only their own marks, so every report carries the name of the player who made it. Not a ninja hides other people's reports of someone from you.
 - **Looks**: Match Spicy Kill Streaks (the default), Classic WoW, and SKS's six Modern styles.
 
+## Screenshots
+
+Drawn outside the game with the preview tool (in-game ones to come).
+
+| | |
+|---|---|
+| ![A ninja in your group](docs/screenshots/ninja-in-group.jpg) | ![NINJA DENIED](docs/screenshots/ninja-denied.jpg) |
+| ![Ninja sense](docs/screenshots/ninja-sense.jpg) | ![Tooltip and chat](docs/screenshots/tooltip-and-chat.jpg) |
+| ![Mark a ninja](docs/screenshots/mark-a-ninja.jpg) | ![The ninja list](docs/screenshots/ninja-list.jpg) |
+| ![Home](docs/screenshots/home.jpg) | ![Alerts](docs/screenshots/alerts.jpg) |
+| ![Looks](docs/screenshots/looks.jpg) | ![Classic WoW](docs/screenshots/classic-wow.jpg) |
+
+![The Modern styles](docs/screenshots/styles.jpg)
+
 ## What the game doesn't let an addon do
 
 - Posting to chat needs a click or key press, hence the Call out button (and a key binding, "Post the last ninja callout").
@@ -35,6 +49,7 @@ A WoW Forever addon from the Spicy family (with [Spicy Kill Streaks](https://git
 - `lua5.1 tests/smoke.lua` runs the headless smoke test (a fake WoW API from SKS's test, and the real addon).
 - `node tools/preview/shot.js <screen> out.png` draws a screen outside the game (see `tools/preview/scene.lua` for the screens; `@sauce`, `@arcade`... for a look). `tools/preview/all.sh` draws them all.
 - `python3 tools/make_logo.py` draws the logo (`docs/logo.png`, `docs/logo-400.png`) and the in-game icon; `python3 tools/art.py` draws the other textures; `python3 tools/sounds.py` synthesises the sounds (numpy and ffmpeg).
+- `docs/curseforge.md`: the CurseForge project settings and the listing's description.
 - `.\scripts\sync-local.ps1` copies the addon into your AddOns folder (set `WOW_ADDONS_DIR` in `.env`). New files need a game restart.
 
 ## Credits
