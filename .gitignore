@@ -1,0 +1,7 @@
+dist/
+.env
+node_modules/
+luac.out
+tools/preview/.cache/
+tools/preview/shots/
+tools/preview/fonts/

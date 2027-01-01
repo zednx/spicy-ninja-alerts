@@ -1,0 +1,8 @@
+<Bindings>
+	<Binding name="SPICYNINJAALERTS_CALLOUT" header="SPICYNINJAALERTS" category="ADDONS">
+		SpicyNinjaAlerts_Callout()
+	</Binding>
+	<Binding name="SPICYNINJAALERTS_MARK" category="ADDONS">
+		SpicyNinjaAlerts_Mark()
+	</Binding>
+</Bindings>
