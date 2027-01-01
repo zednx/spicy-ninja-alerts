@@ -10,6 +10,7 @@
   script never tags something that isn't ready.
 
     .\scripts\release.ps1 first         the very first release: tags the version in the .toc
+                                        (any bump does the same while there are no releases yet)
 #>
 param(
     [Parameter(Mandatory = $true, Position = 0)]
@@ -46,7 +47,9 @@ if ($Bump -eq 'first') {
     if ($tags.Count -gt 0) { Fail "There are releases already. Use major, minor or patch." }
     $latest = 'nothing'; $v = [version]'0.0.0'; $next = $tocVersion
 } elseif ($tags.Count -eq 0) {
-    Fail "No releases yet. Use: .\scripts\release.ps1 first"
+    # No releases yet: the first one is the version in the .toc, whichever bump was asked for
+    Write-Host "No releases yet, so this is the first one: v$tocVersion."
+    $Bump = 'first'; $latest = 'nothing'; $v = [version]'0.0.0'; $next = $tocVersion
 } else {
     $latest = $tags | Sort-Object { [version]$_.Substring(1) } | Select-Object -Last 1
     $v = [version]$latest.Substring(1)
