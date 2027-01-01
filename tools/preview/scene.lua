@@ -131,6 +131,8 @@ elseif screen == "stack" then
 	if SpicyNinjaAlertsFlash then SpicyNinjaAlertsFlash:Hide() end
 elseif screen:match("^page:") then
 	ns.ui.show(screen:match("^page:(%w+)"))
+	-- page:alerts+menu: with the second row's voice dropdown open
+	if screen:match("%+menu$") then ns.ui.openDemoMenu() end
 	if SpicyNinjaAlertsMinimapButton then SpicyNinjaAlertsMinimapButton:Hide() end
 elseif screen == "report" then
 	units.target = { name = "Quick Hands", guid = "Player-1-0BBB", class = "HUNTER" }

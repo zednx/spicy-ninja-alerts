@@ -201,10 +201,18 @@ end
 function ns.db() return SpicyNinjaAlertsDB end
 function ns.cfg() return SpicyNinjaAlertsDB and SpicyNinjaAlertsDB.cfg end
 
+-- A preset sets each alert's card, callout, flash, chat line and sound; the voice lines you picked stay
 function ns.applyPreset(name)
 	local preset = ns.PRESETS[name]
 	if not preset then return end
-	ns.cfg().alerts = U.copy(preset)
+	local alerts = ns.cfg().alerts
+	for kind, set in pairs(preset) do
+		alerts[kind] = alerts[kind] or {}
+		for k, v in pairs(set) do
+			if k ~= "voice" then alerts[kind][k] = v end
+		end
+		if alerts[kind].voice == nil then alerts[kind].voice = set.voice end
+	end
 	ns.cfg().drama = name
 end
 

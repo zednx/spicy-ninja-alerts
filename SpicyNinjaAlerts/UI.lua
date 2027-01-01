@@ -71,24 +71,111 @@ local function toggle(parent, label, get, set, tip)
 	return b
 end
 
--- A button that goes through choices: { { value, label } }
-local function cycler(parent, w, choices, get, set)
-	local b = ns.look.button(parent, "", w, 22)
+-- A dropdown: a button showing the choice, and a list under it to pick from. choices: { { value, label } }
+local openMenu, catcher
+local function closeMenu()
+	if openMenu then openMenu:Hide() openMenu = nil end
+	if catcher then catcher:Hide() end
+end
+ui.closeMenu = closeMenu
+local ROW_H = 18
+local function dropdown(parent, w, choices, get, set)
+	local s = S()
+	local b
+	if s.classic then
+		-- (Classic WoW: the game's own dropdown, a dark box with the yellow arrow button)
+		b = CreateFrame("Button", nil, parent, "BackdropTemplate")
+		b:SetSize(w, 22)
+		b:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+			tile = true, tileSize = 16, edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+		b:SetBackdropColor(0, 0, 0, 0.9)
+		b:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
+		b.label = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		b.SetLabel = function(self, t) self.label:SetText(t) end
+		local arrow = b:CreateTexture(nil, "OVERLAY")
+		arrow:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
+		arrow:SetSize(22, 22)
+		arrow:SetPoint("RIGHT", 1, 0)
+		b:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+	else
+		b = ns.look.button(parent, "", w, 22)
+		local arrow = b:CreateTexture(nil, "OVERLAY")
+		arrow:SetTexture(ns.MEDIA .. "Art\\Arrow")
+		arrow:SetSize(12, 12)
+		arrow:SetPoint("RIGHT", -7, 0)
+		arrow:SetVertexColor(s.gold[1], s.gold[2], s.gold[3])
+	end
+	b.label:ClearAllPoints()
+	b.label:SetPoint("LEFT", 8, 0)
+	b.label:SetPoint("RIGHT", -22, 0)
+	b.label:SetJustifyH("LEFT")
+	b.label:SetWordWrap(false)
 	local function labelOf(v) for _, c in ipairs(choices) do if c[1] == v then return c[2] end end return tostring(v) end
 	local function show() b:SetLabel(labelOf(get())) end
-	b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-	b:SetScript("OnClick", function(_, button)
-		local v, at = get(), 1
-		for i, c in ipairs(choices) do if c[1] == v then at = i end end
-		at = button == "RightButton" and ((at - 2) % #choices + 1) or (at % #choices + 1)
-		set(choices[at][1])
-		show()
+	local function build()
+		local m = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+		m:SetFrameStrata("FULLSCREEN_DIALOG")
+		m:SetClampedToScreen(true)
+		m:EnableMouse(true)
+		ns.look.paint(m)
+		-- (solid, whatever the look: see-through looks let the buttons under it show)
+		if s.classic then m:SetBackdropColor(0, 0, 0, 1) else m:SetBackdropColor(s.bg[1], s.bg[2], s.bg[3], 1) end
+		m:SetSize(w, #choices * ROW_H + 8)
+		m.rows = {}
+		for i, c in ipairs(choices) do
+			local r = CreateFrame("Button", nil, m)
+			r:SetSize(w - 8, ROW_H)
+			r:SetPoint("TOPLEFT", 4, -4 - (i - 1) * ROW_H)
+			local hl = r:CreateTexture(nil, "HIGHLIGHT")
+			hl:SetAllPoints()
+			hl:SetColorTexture(s.accent[1], s.accent[2], s.accent[3], 0.35)
+			r.text = r:CreateFontString(nil, "OVERLAY")
+			ns.look.setFont(r.text, "body", 11)
+			r.text:SetPoint("LEFT", 6, 0)
+			r.text:SetPoint("RIGHT", -4, 0)
+			r.text:SetJustifyH("LEFT")
+			r.text:SetWordWrap(false)
+			r.text:SetText(c[2])
+			r.value = c[1]
+			r:SetScript("OnClick", function()
+				closeMenu()
+				set(c[1])
+				show()
+			end)
+			m.rows[i] = r
+		end
+		m:Hide()
+		return m
+	end
+	b:SetScript("OnClick", function()
+		if openMenu and openMenu == b.menu then closeMenu() return end
+		closeMenu()
+		b.menu = b.menu or build()
+		local m = b.menu
+		local now = get()
+		for _, r in ipairs(m.rows) do
+			local c = r.value == now and s.gold or s.text
+			r.text:SetTextColor(c[1], c[2], c[3])
+		end
+		m:ClearAllPoints()
+		m:SetPoint("TOPLEFT", b, "BOTTOMLEFT", 0, -2)
+		-- (a click anywhere else closes it)
+		if not catcher then
+			catcher = CreateFrame("Button", nil, UIParent)
+			catcher:SetAllPoints(UIParent)
+			catcher:SetFrameStrata("FULLSCREEN")
+			catcher:RegisterForClicks("AnyUp")
+			catcher:SetScript("OnClick", closeMenu)
+		end
+		catcher:Show()
+		m:Show()
+		openMenu = m
 	end)
+	b:SetScript("OnHide", closeMenu)
 	b.update = show
 	show()
 	return b
 end
-
 -- Tabs in a row: { { value, label } }; picked one in the accent
 local function segmented(parent, choices, get, set)
 	local row = CreateFrame("Frame", nil, parent)
@@ -534,7 +621,7 @@ function builders.alerts(p)
 	h:SetPoint("TOPLEFT", 0, 0)
 	local presetLabel = text(p, "body", 11, s.muted)
 	presetLabel:SetPoint("TOPLEFT", 0, -30)
-	presetLabel:SetText("How loud:")
+	presetLabel:SetText("Preset:")
 	local widgets = {}
 	local seg = segmented(p, { { "dramatic", "Dramatic", 100 }, { "subtle", "Subtle" }, { "silent", "Silent" }, { "custom", "Custom" } },
 		function() return not cfg().enabled and "silent" or cfg().drama end,
@@ -548,6 +635,10 @@ function builders.alerts(p)
 			p.update()
 		end)
 	seg:SetPoint("LEFT", presetLabel, "RIGHT", 10, 0)
+	local presetHint = text(p, "body", 10, s.muted)
+	presetHint:SetPoint("LEFT", seg, "RIGHT", 12, 0)
+	presetHint:SetWidth(190)
+	presetHint:SetText("Sets the cards, callouts, flashes, chat lines and sounds. Your voices stay.")
 	-- the table: a row per kind, a column per piece
 	local COLS = { { "card", "Card" }, { "callout", "Callout" }, { "flash", "Flash" }, { "chat", "Chat" } }
 	local top, X0, CW = -66, 150, 54
@@ -581,7 +672,7 @@ function builders.alerts(p)
 			t:SetPoint("TOPLEFT", X0 + 6 + (i - 1) * CW, y - 2)
 			widgets[#widgets + 1] = t
 		end
-		local snd = cycler(p, 146, soundChoices, function() return cfg().alerts[kind[1]].sound end, function(v)
+		local snd = dropdown(p, 146, soundChoices, function() return cfg().alerts[kind[1]].sound end, function(v)
 			cfg().alerts[kind[1]].sound = v
 			cfg().drama = "custom"
 			seg.update()
@@ -589,13 +680,12 @@ function builders.alerts(p)
 		end)
 		snd:SetPoint("TOPLEFT", SX, y)
 		widgets[#widgets + 1] = snd
-		local voice = cycler(p, 120, voiceChoices, function() return cfg().alerts[kind[1]].voice or "none" end, function(v)
+		local voice = dropdown(p, 120, voiceChoices, function() return cfg().alerts[kind[1]].voice or "none" end, function(v)
 			cfg().alerts[kind[1]].voice = v
-			cfg().drama = "custom"
-			seg.update()
 			ns.playVoice(v)
 		end)
 		voice:SetPoint("LEFT", snd, "RIGHT", 6, 0)
+		if r == 2 then ui.openDemoMenu = function() voice:GetScript("OnClick")(voice) end end
 		widgets[#widgets + 1] = voice
 		local try = ns.look.button(p, "Try", 44, 22)
 		try:SetPoint("LEFT", voice, "RIGHT", 6, 0)
@@ -619,10 +709,10 @@ function builders.alerts(p)
 		widgets[#widgets + 1] = t
 	end
 	y = y - math.ceil(#rest / 2) * 24 - 8
-	local lines = cycler(p, 200, { { "dramatic", "Chat lines: dramatic" }, { "plain", "Chat lines: plain" } },
+	local lines = dropdown(p, 200, { { "dramatic", "Chat lines: dramatic" }, { "plain", "Chat lines: plain" } },
 		function() return cfg().lines end, function(v) cfg().lines = v end)
 	lines:SetPoint("TOPLEFT", 0, y)
-	local every = cycler(p, 220, { { 60, "Nearby again after 1 min" }, { 300, "Nearby again after 5 min" }, { 900, "Nearby again after 15 min" }, { 3600, "Nearby again after 1 hour" } },
+	local every = dropdown(p, 220, { { 60, "Nearby again after 1 min" }, { 300, "Nearby again after 5 min" }, { 900, "Nearby again after 15 min" }, { 3600, "Nearby again after 1 hour" } },
 		function() return cfg().nearbyEvery end, function(v) cfg().nearbyEvery = v end)
 	every:SetPoint("LEFT", lines, "RIGHT", 8, 0)
 	local move = ns.look.button(p, "Move cards", 100, 22)

@@ -264,6 +264,18 @@ step("every sound and voice line has its file and a quiet copy", function()
   end
 end)
 
+step("a preset leaves the voices alone", function()
+  ns.cfg().alerts.group.voice = "loser"
+  ns.cfg().alerts.denied.voice = "nomercy"
+  ns.applyPreset("subtle")
+  assert(ns.cfg().alerts.group.voice == "loser" and ns.cfg().alerts.denied.voice == "nomercy", "voices kept")
+  assert(ns.cfg().alerts.group.callout == false and ns.cfg().alerts.group.sound == "sting", "the rest set")
+  ns.applyPreset("dramatic")
+  assert(ns.cfg().alerts.group.voice == "loser" and ns.cfg().alerts.group.callout == true, "dramatic again")
+  ns.cfg().alerts.group.voice = "none"
+  ns.cfg().alerts.denied.voice = "random"
+end)
+
 step("the report dialog: open for a target, save", function()
   setUnit("target", { name = "New Ninja", guid = "Player-1-0CCC", class = "PRIEST" })
   ns.report.open({ unit = "target" })
