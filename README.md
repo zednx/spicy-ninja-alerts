@@ -49,7 +49,8 @@ Drawn outside the game with the preview tool (in-game ones to come).
 - `lua5.1 tests/smoke.lua` runs the headless smoke test (a fake WoW API from SKS's test, and the real addon).
 - `node tools/preview/shot.js <screen> out.png` draws a screen outside the game (see `tools/preview/scene.lua` for the screens; `@sauce`, `@arcade`... for a look). `tools/preview/all.sh` draws them all.
 - `python3 tools/make_logo.py` draws the logo (`docs/logo.png`, `docs/logo-400.png`) and the in-game icon; `python3 tools/art.py` draws the other textures; `python3 tools/sounds.py` synthesises the sounds (numpy and ffmpeg).
-- `docs/curseforge.md`: the CurseForge project settings and the listing's description.
+- `docs/curseforge.md`: the CurseForge project settings, the listing's description, and how releases and automatic uploads work.
+- `.\scripts\release.ps1 first` (then `patch`, `minor` or `major`): checks and tags a release; the `release` workflow builds and publishes it.
 - `.\scripts\sync-local.ps1` copies the addon into your AddOns folder (set `WOW_ADDONS_DIR` in `.env`). New files need a game restart.
 
 ## Credits

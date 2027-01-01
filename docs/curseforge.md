@@ -9,16 +9,42 @@ Everything to fill in when creating the project at <https://authors.curseforge.c
 | Name | Spicy Ninja Alerts |
 | Summary (one line) | Mark loot ninjas, share the list with your guild and friends, and call them out loudly when they show up. Built for WoW Forever. |
 | Primary category | Chat & Communication |
-| Other categories | Miscellaneous (pick the closest CurseForge offers) |
-| License | GNU General Public License version 2 (GPLv2) |
-| Source | GitHub: `https://github.com/zednx/spicy-ninja-alerts` |
+| Other categories | Guild, Tooltip, Audio & Video |
+| License | GNU General Public License version 2 (GPLv2), the same as Spicy Kill Streaks (`LICENSE` in the repo) |
+| Source | GitHub: `https://github.com/zednx/spicy-ninja-alerts` (the repo has to be public for CurseForge to link it) |
 | Issues | `https://github.com/zednx/spicy-ninja-alerts/issues` |
 | Logo / avatar | `docs/logo.png` (1024×1024), or `docs/logo-400.png` if the uploader wants a smaller file |
-| File to upload | `SpicyNinjaAlerts-0.1.0.zip` (the `SpicyNinjaAlerts` folder, zipped) |
+| File to upload | `SpicyNinjaAlerts-vX.Y.Z.zip` from the GitHub Release |
 | Game version for the file | WoW Forever |
 | Release type | Beta for the first upload (it hasn't been tried in game yet), then Release |
 
 Screenshots: `docs/screenshots/` (1920x1080, drawn outside the game with the preview tool; swap for in-game shots later).
+
+## Releasing
+
+From your clone, on Windows:
+
+```powershell
+.\scripts\release.ps1 first -DryRun   # checks only
+.\scripts\release.ps1 first           # tags v0.1.0 (the version in the .toc) and pushes the tag
+.\scripts\release.ps1 patch           # later releases: patch, minor or major
+```
+
+The script pulls, checks the .toc and Core.lua agree, that the version is the next one and that CHANGELOG.md has its section, then tags and pushes. The tag starts the `release` workflow, which runs the tests, builds `SpicyNinjaAlerts-vX.Y.Z.zip` with a checksum and a build attestation, publishes the GitHub Release with the changelog section as notes, uploads to CurseForge and posts to Discord. Actions → release → Run workflow does a dry run (zip only, nothing published).
+
+## Automatic uploads
+
+Each `v*` tag uploads the addon zip to CurseForge, set to the WoW Forever game version that matches the .toc's Interface (16001 → 1.60.1), with the changelog section as release notes. To turn it on once the project exists:
+
+1. On CurseForge, create an **API token** (your account settings → API tokens). The SKS one works too.
+2. On GitHub, open this repo's **Settings → Secrets and variables → Actions**:
+   - **Secrets** tab → New repository secret: name `CF_API_KEY`, value the token.
+   - **Variables** tab → New repository variable: name `CF_PROJECT_ID`, value the project id (the number in the project's URL on authors.curseforge.com).
+   - **Variables** tab, optional: `CF_RELEASE_TYPE` set to `beta` while it's untested (leave it out, or set `release`, later).
+   - **Variables** tab, optional: `CF_GAME_VERSIONS` with the right version id(s), comma-separated, if the upload can't find the game version. The workflow log lists them.
+   - **Secrets** tab, optional: `DISCORD_WEBHOOK`, a Discord channel webhook link, to post each release there (nobody gets pinged).
+
+Without these, releases still publish on GitHub and just skip CurseForge and Discord. For the first release, uploading the zip by hand is fine too.
 
 ## Description
 

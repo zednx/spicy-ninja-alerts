@@ -18,10 +18,7 @@ jobs:
       - name: Smoke test (fake WoW API, the real addon)
         run: lua5.1 tests/smoke.lua
       - name: The .toc and Core.lua agree on the version
-        run: |
-          toc=$(sed -n 's/^## Version: *//p' SpicyNinjaAlerts/SpicyNinjaAlerts.toc | tr -d '\r')
-          lua=$(sed -n 's/^ns.VERSION = "\(.*\)"/\1/p' SpicyNinjaAlerts/Core.lua)
-          [ "$toc" = "$lua" ] || { echo "::error::.toc says $toc, Core.lua says $lua"; exit 1; }
+        run: scripts/check-release.sh versions
       - name: No BOM in the .toc (it stops the addon loading)
         run: |
           if head -c3 SpicyNinjaAlerts/SpicyNinjaAlerts.toc | grep -q $'\xEF\xBB\xBF'; then
